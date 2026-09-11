@@ -69,6 +69,7 @@ const config = {
         labels: {
           usePointStyle: true,
           pointStyle: "circle",
+          padding: 10,
 
           generateLabels: function () {
             return [
