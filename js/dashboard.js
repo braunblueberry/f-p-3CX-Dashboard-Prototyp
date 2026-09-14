@@ -2,14 +2,14 @@ Chart.register(ChartDataLabels);
 
 const monthlyChart = document.getElementById("monthlyChart");
 
-const labels = [];
+const monthlyLabels = [];
 
 for (let day = 3; day <= 31; day++) {
-  labels.push(`${day.toString().padStart(2, "0")}.05`);
+  monthlyLabels.push(`${day.toString().padStart(2, "0")}.05`);
 }
 
-const data = {
-  labels: labels,
+const monthlyData = {
+  labels: monthlyLabels,
 
   datasets: [
     {
@@ -45,9 +45,9 @@ const data = {
   ],
 };
 
-const config = {
+const monthlyConfig = {
   type: "line",
-  data: data,
+  data: monthlyData,
 
   options: {
     responsive: true,
@@ -57,7 +57,7 @@ const config = {
       datalabels: {
         anchor: "end",
         align: "top",
-        offset: 4,
+        offset: 0,
         font: {
           size: 11,
         },
@@ -101,4 +101,63 @@ const config = {
   },
 };
 
-new Chart(monthlyChart, config);
+new Chart(monthlyChart, monthlyConfig);
+
+const missedCallsChart = document.getElementById("missedCallsChart");
+
+const missedCallsLabels = ["Weiterleitung an Callcenter", "Vor Annahme beendet"];
+const missedCallsData = {
+  labels: missedCallsLabels,
+  datasets: [
+    {
+      label: "Anrufe",
+      data: [300, 6],
+      backgroundColor: ["blue", "red"],
+      borderColor: ["blue", "red"],
+      borderWidth: 1,
+    },
+  ],
+};
+
+const missedCallsConfig = {
+  type: "bar",
+  data: missedCallsData,
+
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+  },
+};
+
+new Chart(missedCallsChart, missedCallsConfig);
+
+const answeredCallsChart = document.getElementById("answeredCallsChart");
+const answeredCallsLabels = [];
+
+for (let hour = 7; hour <= 17; hour++) {
+  answeredCallsLabels.push(`${hour.toString().padStart(2, "0")} Uhr`);
+}
+
+const answeredCallsData = {
+  labels: answeredCallsLabels,
+  datasets: [
+    {
+      label: "Angenommene Anrufe",
+      data: [5, 14, 24, 32, 26, 15, 13, 5, 5, 0, 1],
+      backgroundColor: "green",
+      borderColor: "green",
+      borderWidth: 1,
+    },
+  ],
+};
+
+const answeredCallsConfig = {
+  type: "bar",
+  data: answeredCallsData,
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+  },
+};
+
+new Chart(answeredCallsChart, answeredCallsConfig);

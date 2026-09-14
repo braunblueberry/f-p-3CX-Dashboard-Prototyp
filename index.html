@@ -153,7 +153,7 @@
           <div class="col-6">
             <div class="d-flex align-items-left justify-content-top gap-2 box">
               <i class="ms-2 fs-3 text-info bi bi-graph-up-arrow"></i>
-              <div class="ms-1 chart-container">
+              <div class="ms-1 chart-container-monthly">
                 <h5 class="mt-2 mb-0 fs-5 fw-bold">
                   Gesamtanrufe im Monatsverlauf (Mo-So)
                 </h5>
@@ -167,13 +167,14 @@
           <div class="col-6">
             <div class="d-flex align-items-left justify-content-top gap-2 box">
               <i class="ms-2 fs-3 text-black-50 bi bi-pie-chart-fill"></i>
-              <div class="d-flex flex-column ms-1">
+              <div class="d-flex flex-column ms-1 chart-container-missedCalls">
                 <h5 class="mt-2 mb-0 fs-5 fw-bold">
                   Nicht angenommene Anrufe im Detail
                 </h5>
                 <p class="text-muted subheading2">
                   Aufteilung der 306 nicht bei 2410 angenommenen Anrufe
                 </p>
+                <canvas id="missedCallsChart"></canvas>
               </div>
             </div>
           </div>
@@ -184,7 +185,8 @@
           <div class="col-6">
             <div class="d-flex align-items-left justify-content-top gap-2 box">
               <i class="ms-2 fs-3 text-black bi bi-clock"></i>
-              <div class="d-flex flex-column ms-1">
+              <div
+                class="d-flex flex-column ms-1 chart-container-answeredCalls">
                 <h5 class="mt-2 mb-0 fs-5 fw-bold">
                   Angenommene Anrufe nach Uhrzeit
                 </h5>
@@ -192,6 +194,7 @@
                   Tatsächlich bei DI, Anmeldung 1 (2410) angenommen - gesamte
                   Anzahl: 140
                 </p>
+                <canvas id="answeredCallsChart"></canvas>
               </div>
             </div>
           </div>
