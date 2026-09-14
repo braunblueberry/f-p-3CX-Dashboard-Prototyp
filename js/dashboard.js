@@ -105,7 +105,10 @@ new Chart(monthlyChart, monthlyConfig);
 
 const missedCallsChart = document.getElementById("missedCallsChart");
 
-const missedCallsLabels = ["Weiterleitung an Callcenter", "Vor Annahme beendet"];
+const missedCallsLabels = [
+  "Weiterleitung an Callcenter",
+  "Vor Annahme beendet",
+];
 const missedCallsData = {
   labels: missedCallsLabels,
   datasets: [
@@ -126,6 +129,12 @@ const missedCallsConfig = {
   options: {
     responsive: true,
     maintainAspectRatio: false,
+
+    plugins: {
+      legend: {
+        display: false,
+      },
+    },
   },
 };
 
@@ -144,8 +153,8 @@ const answeredCallsData = {
     {
       label: "Angenommene Anrufe",
       data: [5, 14, 24, 32, 26, 15, 13, 5, 5, 0, 1],
-      backgroundColor: "green",
-      borderColor: "green",
+      backgroundColor: "lightblue",
+      borderColor: "lightgreen",
       borderWidth: 1,
     },
   ],
@@ -157,7 +166,85 @@ const answeredCallsConfig = {
   options: {
     responsive: true,
     maintainAspectRatio: false,
+
+    plugins: {
+      datalabels: {
+        anchor: "end",
+        align: "top",
+        offset: 0,
+        font: {
+          size: 11,
+        },
+      },
+      legend: {
+        display: false,
+      },
+    },
   },
 };
 
 new Chart(answeredCallsChart, answeredCallsConfig);
+
+
+const inboundOutboundCallsChart = document.getElementById(
+  "inboundOutboundCallsChart",
+);
+const inboundOutboundCallsLabels = [];
+
+for (let hour = 7; hour <= 17; hour++) {
+  inboundOutboundCallsLabels.push(`${hour.toString().padStart(2, "0")} Uhr`);
+}
+
+const inboundOutboundCallsData = {
+  labels: inboundOutboundCallsLabels,
+  datasets: [
+    {
+      label: "Gesamtanrufe",
+      data: [15, 42, 76, 98, 83, 48, 42, 15, 15, 0, 12],
+      backgroundColor: "lightblue",
+      borderColor: "lightblue",
+      borderWidth: 1,
+    },
+
+	{
+		label: "Angenommene Anrufe",
+		data: [5, 14, 24, 32, 26, 15, 13, 5, 5, 0, 1],
+		backgroundColor: "lightgreen",
+		borderColor: "lightgreen",
+		borderWidth: 1,
+	},
+
+	{
+		label: "Outbound Calls",
+		data: [9, 28, 50, 36, 34, 33, 23, 14, 28, 0, 12],
+		backgroundColor: "lightcoral",
+		borderColor: "lightcoral",
+		borderWidth: 1,
+	}
+  ],
+};
+
+const inboundOutboundCallsConfig = {
+  type: "bar",
+  data: inboundOutboundCallsData,
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+
+    plugins: {
+      datalabels: {
+        anchor: "end",
+        align: "top",
+        offset: 0,
+        font: {
+          size: 11,
+        },
+      },
+      legend: {
+        display: false,
+      },
+    },
+  },
+};
+
+new Chart(inboundOutboundCallsChart, inboundOutboundCallsConfig);

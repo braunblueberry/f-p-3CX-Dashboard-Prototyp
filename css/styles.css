@@ -1,44 +1,48 @@
 .heading {
-    font-size: 32px;
-    font-weight: bold;
-    margin-bottom: 10px;
+  font-size: 32px;
+  font-weight: bold;
+  margin-bottom: 10px;
 }
 
 .subheading1 {
-    font-size: 20px;
-    font-weight: normal;
-    margin-bottom: 10px;
+  font-size: 20px;
+  font-weight: normal;
+  margin-bottom: 10px;
 }
 .subheading2 {
-    font-size: 14px;
+  font-size: 14px;
 }
 .toprightbox {
-    height: 70px;
-    border: 1px solid #ccc;
-    border-radius: 12px;
-    background-color: #EEF5FA;
+  height: 70px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  background-color: #eef5fa;
 }
 .smallbox {
-    height: 125px;
-    border: 1px solid #ccc;
-    border-radius: 12px;
-    background-color: #EEF5FA;
+  height: 125px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  background-color: #eef5fa;
 }
 .box {
-    height: 250px;
-    border: 1px solid #ccc;
-    border-radius: 12px;
-    background-color: #ffffff;
+  height: 250px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  background-color: #ffffff;
 }
 .chart-container-monthly {
-    width: 90%;
-    height: 70%;
+  width: 90%;
+  height: 70%;
 }
 .chart-container-missedCalls {
-    width: 50%;
-    height: 70%;
+  width: 50%;
+  height: 70%;
 }
 .chart-container-answeredCalls {
-    width: 50%;
-    height: 70%;
+  width: 60%;
+  height: 70%;
+}
+.chart-container-inboundOutboundCalls {
+  width: 60%;
+  height: 70%;
 }
