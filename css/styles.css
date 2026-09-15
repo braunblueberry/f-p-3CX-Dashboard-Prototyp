@@ -30,6 +30,16 @@
   border-radius: 12px;
   background-color: #ffffff;
 }
+.sidebox2 {
+  width: 20%;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  height: 80px;
+  background-color: #eef5fa;
+}
+.info1 {
+  font-size: 12px;
+}
 .chart-container-monthly {
   width: 90%;
   height: 70%;
