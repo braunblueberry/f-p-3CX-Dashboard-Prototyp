@@ -1,7 +1,6 @@
 Chart.register(ChartDataLabels);
 
 const monthlyChart = document.getElementById("monthlyChart");
-
 const monthlyLabels = [];
 
 for (let day = 3; day <= 31; day++) {
@@ -53,6 +52,16 @@ const monthlyConfig = {
     responsive: true,
     maintainAspectRatio: false,
 
+    scales: {
+      y: {
+        min: 0,
+        max: 50,
+        ticks: {
+          stepSize: 10,
+        },
+      },
+    },
+
     plugins: {
       datalabels: {
         anchor: "end",
@@ -64,6 +73,7 @@ const monthlyConfig = {
       },
 
       legend: {
+        display: true,
         position: "bottom",
 
         labels: {
@@ -104,7 +114,6 @@ const monthlyConfig = {
 new Chart(monthlyChart, monthlyConfig);
 
 const missedCallsChart = document.getElementById("missedCallsChart");
-
 const missedCallsLabels = [
   "Weiterleitung an Callcenter",
   "Vor Annahme beendet",
@@ -185,7 +194,6 @@ const answeredCallsConfig = {
 
 new Chart(answeredCallsChart, answeredCallsConfig);
 
-
 const inboundOutboundCallsChart = document.getElementById(
   "inboundOutboundCallsChart",
 );
@@ -206,21 +214,21 @@ const inboundOutboundCallsData = {
       borderWidth: 1,
     },
 
-	{
-		label: "Angenommene Anrufe",
-		data: [5, 14, 24, 32, 26, 15, 13, 5, 5, 0, 1],
-		backgroundColor: "lightgreen",
-		borderColor: "lightgreen",
-		borderWidth: 1,
-	},
+    {
+      label: "Angenommene Anrufe",
+      data: [5, 14, 24, 32, 26, 15, 13, 5, 5, 0, 1],
+      backgroundColor: "green",
+      borderColor: "green",
+      borderWidth: 1,
+    },
 
-	{
-		label: "Outbound Calls",
-		data: [9, 28, 50, 36, 34, 33, 23, 14, 28, 0, 12],
-		backgroundColor: "lightcoral",
-		borderColor: "lightcoral",
-		borderWidth: 1,
-	}
+    {
+      label: "Outbound Calls",
+      data: [9, 28, 50, 36, 34, 33, 23, 14, 28, 0, 12],
+      backgroundColor: "purple",
+      borderColor: "purple",
+      borderWidth: 1,
+    },
   ],
 };
 
@@ -241,7 +249,8 @@ const inboundOutboundCallsConfig = {
         },
       },
       legend: {
-        display: false,
+        display: true,
+        position: "bottom",
       },
     },
   },
