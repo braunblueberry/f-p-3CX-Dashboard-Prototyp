@@ -114,18 +114,28 @@ const monthlyConfig = {
 new Chart(monthlyChart, monthlyConfig);
 
 const missedCallsChart = document.getElementById("missedCallsChart");
-const missedCallsLabels = [
-  "Weiterleitung an Callcenter",
-  "Vor Annahme beendet",
-];
+const missedCallsLabels = [];
+
+for (let day = 1; day <= 31; day++) {
+  missedCallsLabels.push(`${day.toString().padStart(2, "0")}.05`);
+}
+
 const missedCallsData = {
   labels: missedCallsLabels,
   datasets: [
     {
-      label: "Anrufe",
-      data: [300, 6],
-      backgroundColor: ["blue", "red"],
-      borderColor: ["blue", "red"],
+      label: "Gesamtanrufe",
+      data: [0, 0, 2, 38, 28, 35, 30, 13, 0, 1, 25, 2, 32, 0, 1, 40, 17, 34, 27, 9, 0, 1, 20, 21, 12, 14, 0, 1, 1,],
+      backgroundColor: ["blue"],
+      borderColor: ["blue"],
+      borderWidth: 1,
+    },
+
+    {
+      label: "An Callcenter weitergeleitet",
+      data: [0, 0, 1, 27, 23, 18, 19, 5, 0, 0, 16, 10, 18, 1, 0, 29, 13, 24, 26, 5, 1, 0, 0, 14, 14, 12, 7, 0, 3],
+      backgroundColor: ["orange"],
+      borderColor: ["orange"],
       borderWidth: 1,
     },
   ],
@@ -139,9 +149,28 @@ const missedCallsConfig = {
     responsive: true,
     maintainAspectRatio: false,
 
+    scales: {
+      y: {
+        min: 0,
+        max: 50,
+        ticks: {
+          stepSize: 10,
+        },
+      },
+    },
+
     plugins: {
+      datalabels: {
+        anchor: "end",
+        align: "top",
+        offset: 0,
+        font: {
+          size: 11,
+        }
+      },
       legend: {
-        display: false,
+        display: true,
+        position: "bottom",
       },
     },
   },
@@ -235,9 +264,20 @@ const inboundOutboundCallsData = {
 const inboundOutboundCallsConfig = {
   type: "bar",
   data: inboundOutboundCallsData,
+
   options: {
     responsive: true,
     maintainAspectRatio: false,
+
+    scales: {
+      y: {
+        min: 0,
+        max: 120,
+        ticks: {
+          stepSize: 20,
+        }
+      }
+    },
 
     plugins: {
       datalabels: {
