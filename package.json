@@ -1,0 +1,25 @@
+{
+  "name": "fp-3cx-dashboard-prototyp",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/braunblueberry/f-p-3CX-Dashboard-Prototyp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/braunblueberry/f-p-3CX-Dashboard-Prototyp/issues"
+  },
+  "homepage": "https://github.com/braunblueberry/f-p-3CX-Dashboard-Prototyp#readme",
+  "dependencies": {
+    "express": "^5.2.1",
+    "pg": "^8.23.0"
+  }
+}
