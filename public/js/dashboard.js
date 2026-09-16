@@ -15,8 +15,8 @@ const monthlyData = {
       label: "Gesamtanrufe",
 
       data: [
-        0, 0, 2, 38, 28, 35, 30, 13, 0, 1, 25, 24, 25, 2, 32, 0, 1, 40, 17, 34, 27, 9,
-        0, 1, 20, 21, 12, 14, 0, 1, 1,
+        0, 0, 2, 38, 28, 35, 30, 13, 0, 1, 25, 24, 25, 2, 32, 0, 1, 40, 17, 34,
+        27, 9, 0, 1, 20, 21, 12, 14, 0, 1, 1,
       ],
 
       tension: 0.1,
@@ -25,7 +25,7 @@ const monthlyData = {
         borderColor: (ctx) => {
           const index = ctx.p0DataIndex;
 
-          if (index < 3)  {
+          if (index < 3) {
             return "yellow";
           }
 
@@ -129,7 +129,10 @@ const missedCallsData = {
   datasets: [
     {
       label: "Gesamtanrufe",
-      data: [0, 0, 2, 38, 28, 35, 30, 13, 0, 1, 25, 2, 32, 0, 1, 40, 17, 34, 27, 9, 0, 1, 20, 21, 12, 14, 0, 1, 1,],
+      data: [
+        0, 0, 2, 38, 28, 35, 30, 13, 0, 1, 25, 2, 32, 0, 1, 40, 17, 34, 27, 9,
+        0, 1, 20, 21, 12, 14, 0, 1, 1,
+      ],
       backgroundColor: ["blue"],
       borderColor: ["blue"],
       borderWidth: 1,
@@ -137,7 +140,10 @@ const missedCallsData = {
 
     {
       label: "An Callcenter weitergeleitet",
-      data: [0, 0, 1, 27, 23, 18, 19, 5, 0, 0, 16, 10, 18, 2, 18, 1, 0, 29, 13, 24, 26, 5, 1, 0, 0, 14, 14, 12, 7, 0, 3],
+      data: [
+        0, 0, 1, 27, 23, 18, 19, 5, 0, 0, 16, 10, 18, 2, 18, 1, 0, 29, 13, 24,
+        26, 5, 1, 0, 0, 14, 14, 12, 7, 0, 3,
+      ],
       backgroundColor: ["orange"],
       borderColor: ["orange"],
       borderWidth: 1,
@@ -170,7 +176,7 @@ const missedCallsConfig = {
         offset: 0,
         font: {
           size: 11,
-        }
+        },
       },
       legend: {
         display: true,
@@ -289,8 +295,8 @@ const inboundOutboundCallsConfig = {
         max: 120,
         ticks: {
           stepSize: 20,
-        }
-      }
+        },
+      },
     },
 
     plugins: {

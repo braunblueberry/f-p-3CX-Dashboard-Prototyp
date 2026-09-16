@@ -1,4 +1,6 @@
 const express = require("express");
+const { Pool } = require("pg");
+require("dotenv").config();
 
 const app = express();
 const PORT = 3000;
@@ -9,9 +11,32 @@ app.get("/", (req, res) => {
 });
 */
 
-// Dateien aus dem public-Ordner bereitstellen
+// Verbindung zu PostgreSQL
+const pool = new Pool({
+  host: process.env.DB_HOST,
+  port: process.env.DB_PORT,
+  database: process.env.DB_NAME,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+});
+
+// Frontend aus dem public-Ordner bereitstellen
 app.use(express.static("public"));
 
+// Datenbankverbindung testen
+
+pool
+  .query("SELECT NOW()")
+  .then((result) => {
+    console.log("PostgreSQL verbunden!");
+    console.log("Datenbankzeit:", result.rows[0].now);
+  })
+  .catch((error) => {
+    console.error("PostgreSQL-Verbindung fehlgeschlagen:");
+    console.error(error);
+  });
+
+// Express-Server starten
 app.listen(PORT, () => {
-    console.log(`Server läuft auf Port ${PORT}`);
+  console.log(`Server läuft auf http://localhost:${PORT}`);
 });
