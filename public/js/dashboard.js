@@ -322,10 +322,15 @@ new Chart(inboundOutboundCallsChart, inboundOutboundCallsConfig);
 
 async function loadTotalCallsDietmannsried () {
   try {
-    const response = await fetch("/api/calls/dietmannsried/monthly");
+    const response = await fetch("/api/calls/dietmannsried/monthlytotal");
+
+    if (!response.ok) {
+      throw new Error(`HTTP-Fehler: ${response.status}`);
+    }
+
     const data = await response.json();
 
-    console.log(data);
+    console.log("Dietmannsried API:", data);
 
     document.getElementById("totalCallsDietmannsried").textContent =
       data.total_calls;
@@ -335,3 +340,26 @@ async function loadTotalCallsDietmannsried () {
 }
 
 loadTotalCallsDietmannsried();
+
+
+async function loadAnsweredCallsDietmannsried () {
+  try {
+    const response = await fetch("/api/calls/dietmannsried/answered");
+
+    if (!response.ok) {
+      throw new Error(`HTTP-Fehler: ${response.status}`);
+
+    }
+
+      const data = await response.json();
+      
+      console.log("Dietmannsried API:", data);
+
+      document.getElementById("answeredCallsDietmannsried").textContent =
+        data.answered_calls;
+    } catch (error) {
+      console.error("Anrufdaten konnten nicht geladen werden:", error);
+    }
+  }
+
+loadAnsweredCallsDietmannsried();

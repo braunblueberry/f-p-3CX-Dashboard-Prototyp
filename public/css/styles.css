@@ -1,19 +1,17 @@
 .heading {
-  font-size: 32px;
+  font-size: 160%;
   font-weight: bold;
-  margin-bottom: 10px;
 }
 
 .subheading1 {
-  font-size: 20px;
+  font-size: 120%;
   font-weight: normal;
-  margin-bottom: 10px;
 }
 .subheading2 {
-  font-size: 14px;
+  font-size: 100%;
 }
 .toprightbox {
-  height: 70px;
+  height: 100%;
   border: 1px solid #ccc;
   border-radius: 12px;
   background-color: #eef5fa;

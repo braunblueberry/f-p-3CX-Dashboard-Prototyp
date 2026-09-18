@@ -1,4 +1,5 @@
 const express = require("express");
+const path = require("path");
 const { Pool } = require("pg");
 require("dotenv").config();
 
@@ -21,7 +22,7 @@ const pool = new Pool({
 });
 
 // Frontend aus dem public-Ordner bereitstellen
-app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, "public")));
 
 // API-Routen
 const callsRouter = require("./routes/calls");
