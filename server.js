@@ -23,8 +23,12 @@ const pool = new Pool({
 // Frontend aus dem public-Ordner bereitstellen
 app.use(express.static("public"));
 
-// Datenbankverbindung testen
+// API-Routen
+const callsRouter = require("./routes/calls");
 
+app.use("/api/calls", callsRouter(pool));
+
+// Datenbankverbindung testen
 pool
   .query("SELECT NOW()")
   .then((result) => {
@@ -35,6 +39,7 @@ pool
     console.error("PostgreSQL-Verbindung fehlgeschlagen:");
     console.error(error);
   });
+
 
 // Express-Server starten
 app.listen(PORT, () => {

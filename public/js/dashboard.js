@@ -1,5 +1,6 @@
 Chart.register(ChartDataLabels);
 
+
 const monthlyChart = document.getElementById("monthlyChart");
 const monthlyLabels = [];
 
@@ -317,3 +318,20 @@ const inboundOutboundCallsConfig = {
 };
 
 new Chart(inboundOutboundCallsChart, inboundOutboundCallsConfig);
+
+
+async function loadTotalCallsDietmannsried () {
+  try {
+    const response = await fetch("/api/calls/dietmannsried/monthly");
+    const data = await response.json();
+
+    console.log(data);
+
+    document.getElementById("totalCallsDietmannsried").textContent =
+      data.total_calls;
+  } catch (error) {
+    console.error("Anrufdaten konnten nicht geladen werden:", error);
+  }
+}
+
+loadTotalCallsDietmannsried();
