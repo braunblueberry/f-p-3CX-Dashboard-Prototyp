@@ -53,5 +53,187 @@ module.exports = (pool) => {
     }
   });
 
+  // Verpasste Anrufe Dietmannsried - Mai 2026
+  router.get("/dietmannsried/missed", async (req, res) => {
+    try {
+      const result = await pool.query(`
+      SELECT COUNT(DISTINCT call_id) AS missed_calls
+      FROM call_reports
+      WHERE call_time >= '2026-05-01'
+        AND call_time < '2026-06-01'
+        AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+        AND status = 'Unanswered'
+    `);
+
+      res.json(result.rows[0]);
+    } catch (error) {
+      console.error("API-Fehler:", error);
+
+      res.status(500).json({
+        error: "Fehler beim Abrufen der verpassten Anrufe",
+      });
+    }
+  });
+
+  // An Callcenter Weitergeleitet Dietmannsried - Mai 2026
+  router.get("/dietmannsried/forwarded-callcenter", async (req, res) => {
+    try {
+      const result = await pool.query(`
+        SELECT COUNT(DISTINCT c.call_id) AS an_callcenter_weitergeleitet
+        FROM call_reports c
+        WHERE c.call_time >= '2026-05-01'
+          AND c.call_time < '2026-06-01'
+          AND c.caller_to = 'Callcenter Dietmannsried (5806)'
+          AND c.call_id IN (
+        SELECT DISTINCT call_id
+        FROM call_reports
+        WHERE call_time >= '2026-05-01'
+          AND call_time < '2026-06-01'
+          AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+          AND status = 'Unanswered'
+      )
+  `);
+
+      res.json(result.rows[0]);
+    } catch (error) {
+      console.error("API-Fehler:", error);
+
+      res.status(500).json({
+        error: "Fehler beim Abrufen der Callcenter-Weiterleitungen",
+      });
+    }
+  });
+
+  // Vor Annahme beendet - Dietmannsried Mai 2026
+  router.get("/dietmannsried/ended-before-answer", async (req, res) => {
+    try {
+      const result = await pool.query(`
+      SELECT COUNT(DISTINCT c.call_id) AS vor_annahme_beendet
+      FROM call_reports c
+      WHERE c.call_time >= '2026-05-01'
+        AND c.call_time < '2026-06-01'
+
+        AND c.call_id IN (
+          SELECT DISTINCT call_id
+          FROM call_reports
+          WHERE call_time >= '2026-05-01'
+            AND call_time < '2026-06-01'
+            AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+        )
+
+        AND (
+          c.call_activity_details ILIKE '%Ended by Deutsche Telekom%'
+          OR c.call_activity_details ILIKE '%Ended by anonymous%'
+        )
+
+        AND c.call_id NOT IN (
+          SELECT DISTINCT call_id
+          FROM call_reports
+          WHERE call_time >= '2026-05-01'
+            AND call_time < '2026-06-01'
+            AND status = 'Answered'
+            AND caller_to IN (
+              'DI, Anmeldung 1 (2410)',
+              'Agent 1, Callcenter (5101)',
+              'Agent 2, Callcenter (5102)',
+              'Agent 3, Callcenter (5103)'
+            )
+        )
+    `);
+
+      res.json(result.rows[0]);
+    } catch (error) {
+      console.error("API-Fehler:", error);
+
+      res.status(500).json({
+        error: "Fehler beim Abrufen der vor Annahme beendeten Anrufe",
+      });
+    }
+  });
+
+  // Ausgehende Anrufe - Dietmannsried Mai 2026
+  router.get("/dietmannsried/outbound", async (req, res) => {
+    try {
+      const result = await pool.query(`
+      SELECT COUNT(DISTINCT call_id) AS ausgehende_anrufe
+      FROM call_reports
+      WHERE call_time >= '2026-05-01'
+        AND call_time < '2026-06-01'
+        AND direction = 'Outbound'
+        AND caller_from = 'DI, Anmeldung 1 (2410)'
+    `);
+
+      res.json(result.rows[0]);
+    } catch (error) {
+      console.error("API-Fehler:", error);
+
+      res.status(500).json({
+        error: "Fehler beim Abrufen der ausgehenden Anrufe",
+      });
+    }
+  });
+
+  // Durchschnittliche Gesprächsdauer - Dietmannsried Mai 2026
+  router.get("/dietmannsried/average-talk-time", async (req, res) => {
+    try {
+      const result = await pool.query(`
+      SELECT
+        TO_CHAR(AVG(c.talking), 'HH24:MI:SS')
+          AS durchschnittliche_gespraechsdauer
+      FROM call_reports c
+      WHERE c.call_time >= '2026-05-01'
+        AND c.call_time < '2026-06-01'
+        AND c.status = 'Answered'
+        AND c.caller_to = 'DI, Anmeldung 1 (2410)'
+        AND c.call_id IN (
+          SELECT DISTINCT call_id
+          FROM call_reports
+          WHERE call_time >= '2026-05-01'
+            AND call_time < '2026-06-01'
+            AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+        )
+    `);
+
+      res.json(result.rows[0]);
+    } catch (error) {
+      console.error("API-Fehler:", error);
+
+      res.status(500).json({
+        error: "Fehler beim Abrufen der durchschnittlichen Gesprächsdauer",
+      });
+    }
+  });
+
+  // Durchschnittliche Klingeldauer - Dietmannsried Mai 2026
+  router.get("/dietmannsried/average-ring-time", async (req, res) => {
+    try {
+      const result = await pool.query(`
+      SELECT
+        TO_CHAR(AVG(c.ringing), 'HH24:MI:SS.MS')
+          AS durchschnittliche_klingeldauer
+      FROM call_reports c
+      WHERE c.call_time >= '2026-05-01'
+        AND c.call_time < '2026-06-01'
+        AND c.status = 'Answered'
+        AND c.caller_to = 'DI, Anmeldung 1 (2410)'
+        AND c.call_id IN (
+          SELECT DISTINCT call_id
+          FROM call_reports
+          WHERE call_time >= '2026-05-01'
+            AND call_time < '2026-06-01'
+            AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+        )
+    `);
+
+      res.json(result.rows[0]);
+    } catch (error) {
+      console.error("API-Fehler:", error);
+
+      res.status(500).json({
+        error: "Fehler beim Abrufen der durchschnittlichen Klingeldauer",
+      });
+    }
+  });
+
   return router;
 };
