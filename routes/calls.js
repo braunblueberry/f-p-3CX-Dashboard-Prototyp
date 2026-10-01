@@ -178,7 +178,7 @@ module.exports = (pool) => {
     try {
       const result = await pool.query(`
       SELECT
-        TO_CHAR(AVG(c.talking), 'HH24:MI:SS')
+        TO_CHAR(AVG(c.talking), 'MI:SS') || ' min'
           AS durchschnittliche_gespraechsdauer
       FROM call_reports c
       WHERE c.call_time >= '2026-05-01'
@@ -209,8 +209,18 @@ module.exports = (pool) => {
     try {
       const result = await pool.query(`
       SELECT
-        TO_CHAR(AVG(c.ringing), 'HH24:MI:SS.MS')
-          AS durchschnittliche_klingeldauer
+        TO_CHAR(
+            AVG(c.ringing) + INTERVAL '0.005 seconds',
+            'SS'
+      )
+      || '.'
+      || LEFT(
+          TO_ChAR(
+              AVG(c.ringing) + INTERVAL '0.005 seconds',
+              'MS'
+              ),
+              2
+         ) || ' s' AS durchschnittliche_klingeldauer
       FROM call_reports c
       WHERE c.call_time >= '2026-05-01'
         AND c.call_time < '2026-06-01'
