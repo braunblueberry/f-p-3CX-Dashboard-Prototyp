@@ -6,20 +6,25 @@ module.exports = (pool) => {
   // Gesamtanrufe Dietmannsried - Mai 2026
   router.get("/dietmannsried/monthlytotal", async (req, res) => {
     try {
+      const { start, end } = req.query;
+
+      console.log("Start:", start);
+      console.log("Ende", end);
+
       const result = await pool.query(`
       SELECT COUNT(DISTINCT call_id) AS total_calls
       FROM call_reports
-      WHERE call_time >= '2026-05-01'
-        AND call_time < '2026-06-01'
+      WHERE call_time >= $1::date
+        AND call_time < ($2::date + INTERVAL '1 day')
         AND caller_to = 'Rufgruppe Dietmannsried (2400)'
-      `);
+      `, [start, end]);
 
       res.json(result.rows[0]);
     } catch (error) {
       console.error("API-Fehler:", error);
 
       res.status(500).json({
-        error: "Fehler beim Abrufen der Anrufdaten",
+        error: "Fehler beim Abrufen der Gesamtanrufe",
       });
     }
   });

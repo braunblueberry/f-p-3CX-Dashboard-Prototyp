@@ -15,6 +15,10 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
+    />
   </head>
 
   <body>
@@ -39,13 +43,19 @@
           </div>
           <div class="col-2">
             <div
-              class="d-flex align-items-left justify-content-top gap-2 toprightbox"
+              class="d-flex align-items-left justify-content-top gap-2 date-box"
+              id="dateRangeBox"
             >
               <i class="ms-2 bi bi-calendar3 fs-3 text-black"></i>
               <div>
-                <span class="ms-2 mt-0 fw-semibold">Zeitraum</span>
-                <p class="ms-2 mt-0 fw-semibold">01.05.2026 - 31.05.2026</p>
+                <strong class="ms-2 mt-0 fw-semibold">Zeitraum</strong>
+                <div id="dateRangeDisplay" class="ms-2 mt-0 fw-semibold"></div>
               </div>
+              <input
+                type="text"
+                id="dateRangePicker"
+                style="position: absolute; opacity: 0; pointer-events: none"
+              />
             </div>
           </div>
         </div>
@@ -62,7 +72,12 @@
               <i class="ms-2 bi bi-telephone-fill fs-3 text-primary"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">Gesamtanrufe</span>
-                <p id="totalCallsDietmannsried" class="ms-2 fs-2 fw-bold text-primary">0</p>
+                <p
+                  id="totalCallsDietmannsried"
+                  class="ms-2 fs-2 fw-bold text-primary"
+                >
+                  0
+                </p>
               </div>
             </div>
           </div>
@@ -73,7 +88,12 @@
               <i class="ms-2 bi bi-check-circle-fill fs-3 text-success"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">Angenommene Anrufe</span>
-                <p id="answeredCallsDietmannsried" class="ms-2 fs-2 fw-bold text-success">0</p>
+                <p
+                  id="answeredCallsDietmannsried"
+                  class="ms-2 fs-2 fw-bold text-success"
+                >
+                  0
+                </p>
               </div>
             </div>
           </div>
@@ -84,7 +104,12 @@
               <i class="ms-2 bi bi-telephone-x-fill fs-3 text-danger"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">Verpasste Anrufe</span>
-                <p id="missedCallsDietmannsried" class="ms-2 fs-2 fw-bold text-danger">0</p>
+                <p
+                  id="missedCallsDietmannsried"
+                  class="ms-2 fs-2 fw-bold text-danger"
+                >
+                  0
+                </p>
               </div>
             </div>
           </div>
@@ -95,7 +120,12 @@
               <i class="ms-2 bi bi-arrow-right-circle-fill fs-3 text-info"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">An Callcenter weitergeleitet</span>
-                <p id="forwardedCallcenterDietmannsried" class="ms-2 fs-2 fw-bold text-info">0</p>
+                <p
+                  id="forwardedCallcenterDietmannsried"
+                  class="ms-2 fs-2 fw-bold text-info"
+                >
+                  0
+                </p>
               </div>
             </div>
           </div>
@@ -106,7 +136,12 @@
               <i class="ms-2 bi bi-clock-history fs-3 text-secondary"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">Vor Annahme beendet</span>
-                <p id="endedBeforeAnswerDietmannsried" class="ms-2 fs-2 fw-bold text-secondary">0</p>
+                <p
+                  id="endedBeforeAnswerDietmannsried"
+                  class="ms-2 fs-2 fw-bold text-secondary"
+                >
+                  0
+                </p>
               </div>
             </div>
           </div>
@@ -119,7 +154,12 @@
               ></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">Ausgehende Anrufe</span>
-                <p id="outboundCallsDietmannsried" class="ms-2 fs-2 fw-bold text-tertiary">0</p>
+                <p
+                  id="outboundCallsDietmannsried"
+                  class="ms-2 fs-2 fw-bold text-tertiary"
+                >
+                  0
+                </p>
               </div>
             </div>
           </div>
@@ -130,7 +170,12 @@
               <i class="ms-2 bi bi-clock fs-3 text-black-50"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">durchschnittl. Gesprächdauer</span>
-                <p id="averageTalkTimeDietmannsried" class="ms-2 fs-3 fw-bold text-black">0</p>
+                <p
+                  id="averageTalkTimeDietmannsried"
+                  class="ms-2 fs-3 fw-bold text-black"
+                >
+                  0
+                </p>
               </div>
             </div>
           </div>
@@ -141,7 +186,12 @@
               <i class="ms-2 bi bi-stopwatch fs-3 text-black"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">durchschnittl. Klingeldauer</span>
-                <p id="averageRingTimeDietmannsried" class="ms-2 fs-3 fw-bold text-black">0</p>
+                <p
+                  id="averageRingTimeDietmannsried"
+                  class="ms-2 fs-3 fw-bold text-black"
+                >
+                  0
+                </p>
               </div>
             </div>
           </div>
@@ -239,6 +289,7 @@
     ></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="js/dashboard.js"></script>
   </body>
 </html>

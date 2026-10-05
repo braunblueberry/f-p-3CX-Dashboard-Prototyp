@@ -1,5 +1,57 @@
-Chart.register(ChartDataLabels);
+const defaultStart = "2026-01-01";
+const defaultEnd = "2026-01-31";
 
+function formatDateForApi(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function formatDateForDisplay(dateString) {
+  const [year, month, day] = dateString.split("-");
+
+  return `${day}.${month}.${year}`;
+}
+
+document.getElementById("dateRangeDisplay").textContent =
+  `${formatDateForDisplay(defaultStart)} - ${formatDateForDisplay(defaultEnd)}`;
+
+const dateRangePicker = flatpickr("#dateRangePicker", {
+  mode: "range",
+  dateFormat: "Y-m-d",
+
+  defaultDate: [defaultStart, defaultEnd],
+
+  onChange: function (selectedDates) {
+    if (selectedDates.length === 2) {
+      const startDate = selectedDates[0];
+      const endDate = selectedDates[1];
+
+      const displayStart = startDate.toLocaleDateString("de-DE");
+
+      const displayEnd = endDate.toLocaleDateString("de-DE");
+
+      document.getElementById("dateRangeDisplay").textContent =
+        `${displayStart} - ${displayEnd}`;
+
+      // Für API formatieren
+      const apiStart = formatDateForApi(startDate);
+      const apiEnd = formatDateForApi(endDate);
+
+      // Gesamtanrufe neu laden
+      loadTotalCallsDietmannsried(apiStart, apiEnd);
+    }
+  },
+});
+
+document.getElementById("dateRangeBox").addEventListener("click", () => {
+  dateRangePicker.open();
+});
+
+
+Chart.register(ChartDataLabels);
 
 const monthlyChart = document.getElementById("monthlyChart");
 const monthlyLabels = [];
@@ -319,10 +371,32 @@ const inboundOutboundCallsConfig = {
 
 new Chart(inboundOutboundCallsChart, inboundOutboundCallsConfig);
 
-
-async function loadTotalCallsDietmannsried () {
+async function loadTotalCallsDietmannsried(start, end) {
   try {
-    const response = await fetch("/api/calls/dietmannsried/monthlytotal");
+    const response = await fetch(
+      `/api/calls/dietmannsried/monthlytotal?start=${start}&end=${end}`,
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP-Fehler: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    console.log("Gesamtanrufe:", data);
+
+    document.getElementById("totalCallsDietmannsried").textContent =
+      data.total_calls;
+  } catch (error) {
+    console.error("Gesamtanrufe konnten nicht geladen werden:", error);
+  }
+}
+
+loadTotalCallsDietmannsried(defaultStart, defaultEnd);
+
+async function loadAnsweredCallsDietmannsried() {
+  try {
+    const response = await fetch("/api/calls/dietmannsried/answered");
 
     if (!response.ok) {
       throw new Error(`HTTP-Fehler: ${response.status}`);
@@ -332,44 +406,18 @@ async function loadTotalCallsDietmannsried () {
 
     console.log("Dietmannsried API:", data);
 
-    document.getElementById("totalCallsDietmannsried").textContent =
-      data.total_calls;
+    document.getElementById("answeredCallsDietmannsried").textContent =
+      data.answered_calls;
   } catch (error) {
     console.error("Anrufdaten konnten nicht geladen werden:", error);
   }
 }
 
-loadTotalCallsDietmannsried();
-
-
-async function loadAnsweredCallsDietmannsried () {
-  try {
-    const response = await fetch("/api/calls/dietmannsried/answered");
-
-    if (!response.ok) {
-      throw new Error(`HTTP-Fehler: ${response.status}`);
-
-    }
-
-      const data = await response.json();
-      
-      console.log("Dietmannsried API:", data);
-
-      document.getElementById("answeredCallsDietmannsried").textContent =
-        data.answered_calls;
-    } catch (error) {
-      console.error("Anrufdaten konnten nicht geladen werden:", error);
-    }
-  }
-
 loadAnsweredCallsDietmannsried();
-
 
 async function loadMissedCallsDietmannsried() {
   try {
-    const response = await fetch(
-      "/api/calls/dietmannsried/missed"
-    );
+    const response = await fetch("/api/calls/dietmannsried/missed");
 
     if (!response.ok) {
       throw new Error(`HTTP-Fehler: ${response.status}`);
@@ -381,22 +429,17 @@ async function loadMissedCallsDietmannsried() {
 
     document.getElementById("missedCallsDietmannsried").textContent =
       data.missed_calls;
-
   } catch (error) {
-    console.error(
-      "Verpasste Anrufe konnten nicht geladen werden:",
-      error
-    );
+    console.error("Verpasste Anrufe konnten nicht geladen werden:", error);
   }
 }
 
 loadMissedCallsDietmannsried();
 
-
 async function loadForwardedCallcenterDietmannsried() {
   try {
     const response = await fetch(
-      "/api/calls/dietmannsried/forwarded-callcenter"
+      "/api/calls/dietmannsried/forwarded-callcenter",
     );
 
     if (!response.ok) {
@@ -409,22 +452,17 @@ async function loadForwardedCallcenterDietmannsried() {
 
     document.getElementById("forwardedCallcenterDietmannsried").textContent =
       data.an_callcenter_weitergeleitet;
-
   } catch (error) {
-    console.error(
-      "Verpasste Anrufe konnten nicht geladen werden:",
-      error
-    );
+    console.error("Verpasste Anrufe konnten nicht geladen werden:", error);
   }
 }
 
 loadForwardedCallcenterDietmannsried();
 
-
 async function loadEndedBeforeAnswerDietmannsried() {
   try {
     const response = await fetch(
-      "/api/calls/dietmannsried/ended-before-answer"
+      "/api/calls/dietmannsried/ended-before-answer",
     );
 
     if (!response.ok) {
@@ -437,23 +475,16 @@ async function loadEndedBeforeAnswerDietmannsried() {
 
     document.getElementById("endedBeforeAnswerDietmannsried").textContent =
       data.vor_annahme_beendet;
-
   } catch (error) {
-    console.error(
-      "Verpasste Anrufe konnten nicht geladen werden:",
-      error
-    );
+    console.error("Verpasste Anrufe konnten nicht geladen werden:", error);
   }
 }
 
 loadEndedBeforeAnswerDietmannsried();
 
-
 async function loadOutboundCallsDietmannsried() {
   try {
-    const response = await fetch(
-      "/api/calls/dietmannsried/outbound"
-    );
+    const response = await fetch("/api/calls/dietmannsried/outbound");
 
     if (!response.ok) {
       throw new Error(`HTTP-Fehler: ${response.status}`);
@@ -465,23 +496,16 @@ async function loadOutboundCallsDietmannsried() {
 
     document.getElementById("outboundCallsDietmannsried").textContent =
       data.ausgehende_anrufe;
-
   } catch (error) {
-    console.error(
-      "Verpasste Anrufe konnten nicht geladen werden:",
-      error
-    );
+    console.error("Verpasste Anrufe konnten nicht geladen werden:", error);
   }
 }
 
 loadOutboundCallsDietmannsried();
 
-
 async function loadAverageTalkTimeDietmannsried() {
   try {
-    const response = await fetch(
-      "/api/calls/dietmannsried/average-talk-time"
-    );
+    const response = await fetch("/api/calls/dietmannsried/average-talk-time");
 
     if (!response.ok) {
       throw new Error(`HTTP-Fehler: ${response.status}`);
@@ -493,23 +517,16 @@ async function loadAverageTalkTimeDietmannsried() {
 
     document.getElementById("averageTalkTimeDietmannsried").textContent =
       data.durchschnittliche_gespraechsdauer;
-
   } catch (error) {
-    console.error(
-      "Verpasste Anrufe konnten nicht geladen werden:",
-      error
-    );
+    console.error("Verpasste Anrufe konnten nicht geladen werden:", error);
   }
 }
 
 loadAverageTalkTimeDietmannsried();
 
-
 async function loadAverageRingTimeDietmannsried() {
   try {
-    const response = await fetch(
-      "/api/calls/dietmannsried/average-ring-time"
-    );
+    const response = await fetch("/api/calls/dietmannsried/average-ring-time");
 
     if (!response.ok) {
       throw new Error(`HTTP-Fehler: ${response.status}`);
@@ -521,12 +538,8 @@ async function loadAverageRingTimeDietmannsried() {
 
     document.getElementById("averageRingTimeDietmannsried").textContent =
       data.durchschnittliche_klingeldauer;
-
   } catch (error) {
-    console.error(
-      "Verpasste Anrufe konnten nicht geladen werden:",
-      error
-    );
+    console.error("Verpasste Anrufe konnten nicht geladen werden:", error);
   }
 }
 
