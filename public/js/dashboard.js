@@ -42,7 +42,7 @@ const dateRangePicker = flatpickr("#dateRangePicker", {
 
       // Gesamtanrufe neu laden
       loadTotalCallsDietmannsried(apiStart, apiEnd);
-      
+
       // Angenommene Anrufe neu laden
       loadAnsweredCallsDietmannsried(apiStart, apiEnd);
 
@@ -70,7 +70,6 @@ const dateRangePicker = flatpickr("#dateRangePicker", {
 document.getElementById("dateRangeBox").addEventListener("click", () => {
   dateRangePicker.open();
 });
-
 
 Chart.register(ChartDataLabels);
 
@@ -434,7 +433,6 @@ async function loadTotalCallsDietmannsried(start, end) {
     console.log("Gesamtanrufe:", data);
 
     updateKpi(elementId, data.total_calls);
-
   } catch (error) {
     console.error("Gesamtanrufe konnten nicht geladen werden:", error);
 
@@ -478,7 +476,7 @@ async function loadMissedCallsDietmannsried(start, end) {
   startKpiLoading(elementId);
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/missed?start=${start}&end=${end}`
+      `/api/calls/dietmannsried/missed?start=${start}&end=${end}`,
     );
 
     if (!response.ok) {
@@ -517,7 +515,10 @@ async function loadForwardedCallcenterDietmannsried(start, end) {
 
     updateKpi(elementId, data.an_callcenter_weitergeleitet);
   } catch (error) {
-    console.error("An Callcenter weitergeleitete Anrufe konnten nicht geladen werden:", error);
+    console.error(
+      "An Callcenter weitergeleitete Anrufe konnten nicht geladen werden:",
+      error,
+    );
     document.getElementById(elementId).classList.remove("kpi-loading");
   }
 }
@@ -556,7 +557,7 @@ async function loadOutboundCallsDietmannsried(start, end) {
   startKpiLoading(elementId);
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/outbound?start=${start}&end=${end}`
+      `/api/calls/dietmannsried/outbound?start=${start}&end=${end}`,
     );
 
     if (!response.ok) {
@@ -582,7 +583,7 @@ async function loadAverageTalkTimeDietmannsried(start, end) {
   startKpiLoading(elementId);
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/average-talk-time?start=${start}&end=${end}`
+      `/api/calls/dietmannsried/average-talk-time?start=${start}&end=${end}`,
     );
 
     if (!response.ok) {
@@ -595,7 +596,10 @@ async function loadAverageTalkTimeDietmannsried(start, end) {
 
     updateKpi(elementId, data.durchschnittliche_gespraechsdauer);
   } catch (error) {
-    console.error("Durchschnittliche Gesprächsdauer konnten nicht geladen werden:", error);
+    console.error(
+      "Durchschnittliche Gesprächsdauer konnten nicht geladen werden:",
+      error,
+    );
     document.getElementById(elementId).classList.remove("kpi-loading");
   }
 }
@@ -608,7 +612,7 @@ async function loadAverageRingTimeDietmannsried(start, end) {
   startKpiLoading(elementId);
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/average-ring-time?start=${start}&end=${end}`
+      `/api/calls/dietmannsried/average-ring-time?start=${start}&end=${end}`,
     );
 
     if (!response.ok) {
@@ -621,7 +625,10 @@ async function loadAverageRingTimeDietmannsried(start, end) {
 
     updateKpi(elementId, data.durchschnittliche_klingeldauer);
   } catch (error) {
-    console.error("Durchschnittliche Klingeldauer konnten nicht geladen werden:", error);
+    console.error(
+      "Durchschnittliche Klingeldauer konnten nicht geladen werden:",
+      error,
+    );
     document.getElementById(elementId).classList.remove("kpi-loading");
   }
 }
