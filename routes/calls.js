@@ -3,7 +3,7 @@ const express = require("express");
 module.exports = (pool) => {
   const router = express.Router();
 
-  // Gesamtanrufe Dietmannsried - Mai 2026
+  // Gesamtanrufe - Dietmannsried
   router.get("/dietmannsried/monthlytotal", async (req, res) => {
     try {
       const { start, end } = req.query;
@@ -29,24 +29,31 @@ module.exports = (pool) => {
     }
   });
 
-  // Angenommene Anrufe Dietmannsried - Mai 2026
+  // Angenommene Anrufe - Dietmannsried
   router.get("/dietmannsried/answered", async (req, res) => {
     try {
+      const { start, end } = req.query;
+
+      console.log("Start:", start);
+      console.log("Ende", end);
+
       const result = await pool.query(`
             SELECT COUNT(DISTINCT c.call_id) AS answered_calls
             FROM call_reports c
-            WHERE c.call_time >= '2026-05-01'
-                AND c.call_time < '2026-06-01'
+            WHERE c.call_time >= $1::date
+                AND c.call_time < ($2::date + INTERVAL '1 day')
                 AND c.status = 'Answered'
                 AND c.caller_to = 'DI, Anmeldung 1 (2410)'
                 AND c.call_id IN (
                     SELECT DISTINCT call_id
                     FROM call_reports
-                    WHERE call_time >= '2026-05-01'
-                        AND call_time < '2026-06-01'
+                    WHERE call_time >= $1::date
+                        AND call_time < ($2::date + INTERVAL '1 day')
                         AND caller_to = 'Rufgruppe Dietmannsried (2400)'
                     )
-                `);
+                `,
+                [start, end]
+              );
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -58,17 +65,22 @@ module.exports = (pool) => {
     }
   });
 
-  // Verpasste Anrufe Dietmannsried - Mai 2026
+  // Verpasste Anrufe - Dietmannsried
   router.get("/dietmannsried/missed", async (req, res) => {
     try {
+      const { start, end } = req.query;
+
+      console.log("Start:", start);
+      console.log("Ende", end);
+
       const result = await pool.query(`
       SELECT COUNT(DISTINCT call_id) AS missed_calls
       FROM call_reports
-      WHERE call_time >= '2026-05-01'
-        AND call_time < '2026-06-01'
+      WHERE call_time >= $1::date
+        AND call_time < ($2::date + INTERVAL '1 day')
         AND caller_to = 'Rufgruppe Dietmannsried (2400)'
         AND status = 'Unanswered'
-    `);
+    `, [start, end]);
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -80,24 +92,29 @@ module.exports = (pool) => {
     }
   });
 
-  // An Callcenter Weitergeleitet Dietmannsried - Mai 2026
+  // An Callcenter Weitergeleitet - Dietmannsried
   router.get("/dietmannsried/forwarded-callcenter", async (req, res) => {
     try {
+      const { start, end } = req.query;
+
+      console.log("Start:", start);
+      console.log("Ende", end);
+
       const result = await pool.query(`
         SELECT COUNT(DISTINCT c.call_id) AS an_callcenter_weitergeleitet
         FROM call_reports c
-        WHERE c.call_time >= '2026-05-01'
-          AND c.call_time < '2026-06-01'
+        WHERE c.call_time >= $1::date
+          AND c.call_time < ($2::date + INTERVAL '1 day')
           AND c.caller_to = 'Callcenter Dietmannsried (5806)'
           AND c.call_id IN (
         SELECT DISTINCT call_id
         FROM call_reports
-        WHERE call_time >= '2026-05-01'
-          AND call_time < '2026-06-01'
+        WHERE call_time >= $1::date
+          AND call_time < ($2::date + INTERVAL '1 day')
           AND caller_to = 'Rufgruppe Dietmannsried (2400)'
           AND status = 'Unanswered'
       )
-  `);
+  `, [start, end]);
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -109,20 +126,25 @@ module.exports = (pool) => {
     }
   });
 
-  // Vor Annahme beendet - Dietmannsried Mai 2026
+  // Vor Annahme beendet - Dietmannsried
   router.get("/dietmannsried/ended-before-answer", async (req, res) => {
     try {
+      const { start, end } = req.query;
+
+      console.log("Start:", start);
+      console.log("Ende", end);
+
       const result = await pool.query(`
       SELECT COUNT(DISTINCT c.call_id) AS vor_annahme_beendet
       FROM call_reports c
-      WHERE c.call_time >= '2026-05-01'
-        AND c.call_time < '2026-06-01'
+      WHERE c.call_time >= $1::date
+        AND c.call_time < ($2::date + INTERVAL '1 day')
 
         AND c.call_id IN (
           SELECT DISTINCT call_id
           FROM call_reports
-          WHERE call_time >= '2026-05-01'
-            AND call_time < '2026-06-01'
+          WHERE call_time >= $1::date
+            AND call_time < ($2::date + INTERVAL '1 day')
             AND caller_to = 'Rufgruppe Dietmannsried (2400)'
         )
 
@@ -134,8 +156,8 @@ module.exports = (pool) => {
         AND c.call_id NOT IN (
           SELECT DISTINCT call_id
           FROM call_reports
-          WHERE call_time >= '2026-05-01'
-            AND call_time < '2026-06-01'
+          WHERE call_time >= $1::date
+            AND call_time < ($2::date + INTERVAL '1 day')
             AND status = 'Answered'
             AND caller_to IN (
               'DI, Anmeldung 1 (2410)',
@@ -144,7 +166,7 @@ module.exports = (pool) => {
               'Agent 3, Callcenter (5103)'
             )
         )
-    `);
+    `, [start, end]);
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -156,17 +178,22 @@ module.exports = (pool) => {
     }
   });
 
-  // Ausgehende Anrufe - Dietmannsried Mai 2026
+  // Ausgehende Anrufe - Dietmannsried
   router.get("/dietmannsried/outbound", async (req, res) => {
     try {
+      const { start, end } = req.query;
+
+      console.log("Start:", start);
+      console.log("Ende", end);
+
       const result = await pool.query(`
       SELECT COUNT(DISTINCT call_id) AS ausgehende_anrufe
       FROM call_reports
-      WHERE call_time >= '2026-05-01'
-        AND call_time < '2026-06-01'
+      WHERE call_time >= $1::date
+        AND call_time < ($2::date + INTERVAL '1 day')
         AND direction = 'Outbound'
         AND caller_from = 'DI, Anmeldung 1 (2410)'
-    `);
+    `, [start, end]);
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -178,26 +205,31 @@ module.exports = (pool) => {
     }
   });
 
-  // Durchschnittliche Gesprächsdauer - Dietmannsried Mai 2026
+  // Durchschnittliche Gesprächsdauer - Dietmannsried
   router.get("/dietmannsried/average-talk-time", async (req, res) => {
     try {
+      const { start, end } = req.query;
+
+      console.log("Start:", start);
+      console.log("Ende", end);
+
       const result = await pool.query(`
       SELECT
         TO_CHAR(AVG(c.talking), 'MI:SS') || ' min'
           AS durchschnittliche_gespraechsdauer
       FROM call_reports c
-      WHERE c.call_time >= '2026-05-01'
-        AND c.call_time < '2026-06-01'
+      WHERE c.call_time >= $1::date
+        AND c.call_time < ($2::date + INTERVAL '1 day')
         AND c.status = 'Answered'
         AND c.caller_to = 'DI, Anmeldung 1 (2410)'
         AND c.call_id IN (
           SELECT DISTINCT call_id
           FROM call_reports
-          WHERE call_time >= '2026-05-01'
-            AND call_time < '2026-06-01'
+          WHERE call_time >= $1::date
+            AND call_time < ($2::date + INTERVAL '1 day')
             AND caller_to = 'Rufgruppe Dietmannsried (2400)'
         )
-    `);
+    `, [start, end]);
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -209,9 +241,14 @@ module.exports = (pool) => {
     }
   });
 
-  // Durchschnittliche Klingeldauer - Dietmannsried Mai 2026
+  // Durchschnittliche Klingeldauer - Dietmannsried
   router.get("/dietmannsried/average-ring-time", async (req, res) => {
     try {
+      const { start, end } = req.query;
+
+      console.log("Start:", start);
+      console.log("Ende", end);
+
       const result = await pool.query(`
       SELECT
         TO_CHAR(
@@ -227,18 +264,18 @@ module.exports = (pool) => {
               2
          ) || ' s' AS durchschnittliche_klingeldauer
       FROM call_reports c
-      WHERE c.call_time >= '2026-05-01'
-        AND c.call_time < '2026-06-01'
+      WHERE c.call_time >= $1::date
+        AND c.call_time < ($2::date + INTERVAL '1 day')
         AND c.status = 'Answered'
         AND c.caller_to = 'DI, Anmeldung 1 (2410)'
         AND c.call_id IN (
           SELECT DISTINCT call_id
           FROM call_reports
-          WHERE call_time >= '2026-05-01'
-            AND call_time < '2026-06-01'
+          WHERE call_time >= $1::date
+            AND call_time < ($2::date + INTERVAL '1 day')
             AND caller_to = 'Rufgruppe Dietmannsried (2400)'
         )
-    `);
+    `, [start, end]);
 
       res.json(result.rows[0]);
     } catch (error) {

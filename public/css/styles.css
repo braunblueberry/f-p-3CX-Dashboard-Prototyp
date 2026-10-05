@@ -54,3 +54,32 @@
   width: 90%;
   height: 70%;
 }
+/* KPI wird gerade aktualisiert */
+.kpi-loading {
+  opacity: 0.35;
+  transform: translateY(3px);
+}
+
+/* Neue KPI erscheint */
+.kpi-updated {
+  animation: kpiFadeIn 0.4s ease;
+}
+
+@keyframes kpiFadeIn {
+  from {
+    opacity: 0.35;
+    transform: translateY(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Grundanimation */
+.kpi-value {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
