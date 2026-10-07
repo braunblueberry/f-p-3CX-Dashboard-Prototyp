@@ -36,41 +36,85 @@
           Logo, Titel und Zeitraumsauswahl
     ===================================== -->
     <header>
-      <div class="container-fluid">
-        <div class="row gx-1 align-items-center">
-          <div class="col f+p-logo">
-            <img
-              src="images/Logo_f+p.jpg"
-              alt="Logo"
-              class="img-fluid"
-              style="max-width: 100%; height: auto"
-            />
-          </div>
-          <div class="col-9 pt-3">
-            <h1 class="mb-0 heading">
-              3CX Dashboard - Rufgruppe Dietmannsried 2026
-            </h1>
-            <p class="mt-0 mb-0 text-muted subheading1">
-              Schnellübersicht für Mitarbeiter
-            </p>
-          </div>
-
-          <!-- Zeitraum Auswahl -->
-          <div class="col-2">
-            <div
-              class="d-flex align-items-left justify-content-top gap-2 date-box"
-              id="dateRangeBox"
-            >
-              <i class="ms-2 bi bi-calendar3 fs-3 text-black"></i>
-              <div>
-                <strong class="ms-2 mt-0 fw-semibold">Zeitraum</strong>
-                <div id="dateRangeDisplay" class="ms-2 mt-0 fw-semibold"></div>
+      <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid justify-content-start">
+          <a class="navbar-brand me-3" href="#">
+                <img
+                  src="images/Logo_f+p.jpg"
+                  alt="Logo"
+                  class="img-fluid"
+                  style="max-width: 50%; height: auto"
+                />
+          </a>
+        
+        <ul class="navbar-nav">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          Standorte
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#">Augsburg</a></li>
+            <li><a class="dropdown-item" href="#">Bad Grönenbach</a></li>
+            <li><a class="dropdown-item" href="#">Bucher Hang</a></li>
+            <li><a class="dropdown-item" href="#">Dietmannsried</a></li>
+            <li><a class="dropdown-item" href="#">Fitness-50</a></li>
+            <li><a class="dropdown-item" href="#">Immenstadt 1</a></li>
+            <li><a class="dropdown-item" href="#">Immenstadt 2</a></li>
+            <li><a class="dropdown-item" href="#">Kempten Diagnostik</a></li>
+            <li><a class="dropdown-item" href="#">Kempten Ergo</a></li>
+            <li><a class="dropdown-item" href="#">Kempten Physio</a></li>
+            <li><a class="dropdown-item" href="#">Kempten Reha Planung</a></li>
+            <li><a class="dropdown-item" href="#">Kempten Reha</a></li>
+            <li><a class="dropdown-item" href="#">Legau</a></li>
+            <li><a class="dropdown-item" href="#">Memmingen</a></li>
+            <li><a class="dropdown-item" href="#">MM-Reha Anmeldung</a></li>
+            <li><a class="dropdown-item" href="#">MM-Reha Planung</a></li>
+            <li><a class="dropdown-item" href="#">München</a></li>
+            <li><a class="dropdown-item" href="#">Sportpark</a></li>
+            <li><a class="dropdown-item" href="#">Vertrieb</a></li>
+            <li><a class="dropdown-item" href="#">Weitnau</a></li>
+          </ul>
+        </li>
+        </ul>
+        </div>
+      </nav>
+      <div>
+        <div class="container-fluid">
+          <div class="row align-items-center">
+            <!-- Content -->
+            <div class="row">
+              <!-- Navbar -->
+              
               </div>
-              <input
-                type="text"
-                id="dateRangePicker"
-                style="position: absolute; opacity: 0; pointer-events: none"
-              />
+              <div class="col-8 mb-2">
+                <h1 class="mb-0 heading">
+                  3CX Dashboard - Rufgruppe Dietmannsried 2026
+                </h1>
+                <p class="mt-0 mb-0 text-muted subheading1">
+                  Schnellübersicht für Mitarbeiter
+                </p>
+              </div>
+              <!-- Zeitraum Auswahl -->
+              <div class="col-2">
+                <div
+                  class="d-flex align-items-left justify-content-top gap-2 date-box"
+                  id="dateRangeBox"
+                >
+                  <i class="ms-2 bi bi-calendar3 fs-3 text-black"></i>
+                  <div>
+                    <strong class="ms-2 mt-0 fw-semibold">Zeitraum</strong>
+                    <div
+                      id="dateRangeDisplay"
+                      class="ms-2 mt-0 fw-semibold"
+                    ></div>
+                  </div>
+                  <input
+                    type="text"
+                    id="dateRangePicker"
+                    style="position: absolute; opacity: 0; pointer-events: none"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -81,7 +125,6 @@
           HAUPTINHALT 
     ===================================== -->
     <main>
-
       <!-- ===================================
       KPI-KENNZAHLEN
       Übersicht der wichtigsten Anrufdaten
