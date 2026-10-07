@@ -30,90 +30,125 @@
     />
   </head>
 
-  <body>
+  <body class="bg-body-tertiary">
     <!-- ==================================== 
           HEADER
           Logo, Titel und Zeitraumsauswahl
     ===================================== -->
     <header>
-      <nav class="navbar navbar-expand-lg">
-        <div class="container-fluid justify-content-start">
-          <a class="navbar-brand me-3" href="#">
-                <img
-                  src="images/Logo_f+p.jpg"
-                  alt="Logo"
-                  class="img-fluid"
-                  style="max-width: 50%; height: auto"
-                />
+      <nav class="navbar">
+        <div class="container-fluid justify-content-between">
+          <a class="navbar-brand" href="#">
+            <img
+              src="\images\fundp_Logo_gesund-bewegen_SZ_rgb.svg"
+              alt="Logo"
+              class="img-fluid"
+              style="max-width: 80%; height: auto"
+            />
           </a>
-        
-        <ul class="navbar-nav">
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-          Standorte
-          </a>
-          <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="#">Augsburg</a></li>
-            <li><a class="dropdown-item" href="#">Bad Grönenbach</a></li>
-            <li><a class="dropdown-item" href="#">Bucher Hang</a></li>
-            <li><a class="dropdown-item" href="#">Dietmannsried</a></li>
-            <li><a class="dropdown-item" href="#">Fitness-50</a></li>
-            <li><a class="dropdown-item" href="#">Immenstadt 1</a></li>
-            <li><a class="dropdown-item" href="#">Immenstadt 2</a></li>
-            <li><a class="dropdown-item" href="#">Kempten Diagnostik</a></li>
-            <li><a class="dropdown-item" href="#">Kempten Ergo</a></li>
-            <li><a class="dropdown-item" href="#">Kempten Physio</a></li>
-            <li><a class="dropdown-item" href="#">Kempten Reha Planung</a></li>
-            <li><a class="dropdown-item" href="#">Kempten Reha</a></li>
-            <li><a class="dropdown-item" href="#">Legau</a></li>
-            <li><a class="dropdown-item" href="#">Memmingen</a></li>
-            <li><a class="dropdown-item" href="#">MM-Reha Anmeldung</a></li>
-            <li><a class="dropdown-item" href="#">MM-Reha Planung</a></li>
-            <li><a class="dropdown-item" href="#">München</a></li>
-            <li><a class="dropdown-item" href="#">Sportpark</a></li>
-            <li><a class="dropdown-item" href="#">Vertrieb</a></li>
-            <li><a class="dropdown-item" href="#">Weitnau</a></li>
-          </ul>
-        </li>
-        </ul>
+
+          <!-- Menü-Button -->
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#offcanvasNavbar"
+            aria-controls="offcanvasNavbar"
+            aria-label="Toggle navigation"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <!-- Seitenmenü -->
+          <div
+            class="offcanvas offcanvas-start"
+            tabindex="-1"
+            id="offcanvasNavbar"
+            aria-labelledby="offcanvasNavbarLabel"
+          >
+            <div class="offcanvas-header">
+              <h5 class="offcanvas-title" id="offcanvasNavbarLabel">
+                Standorte
+              </h5>
+
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="offcanvas"
+                aria-label="Schließen"
+              ></button>
+            </div>
+            <div class="offcanvas-body">
+              <ul class="navbar-nav">
+                <li class="nav-item">
+                  <a class="nav-link" href="#">Augsburg</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#">Bad Grönenbach</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#"></a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#"></a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#"></a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#"></a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#"></a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#"></a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#"></a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#"></a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#"></a>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
       </nav>
       <div>
         <div class="container-fluid">
           <div class="row align-items-center">
             <!-- Content -->
-            <div class="row">
-              <!-- Navbar -->
-              
-              </div>
-              <div class="col-8 mb-2">
-                <h1 class="mb-0 heading">
-                  3CX Dashboard - Rufgruppe Dietmannsried 2026
-                </h1>
-                <p class="mt-0 mb-0 text-muted subheading1">
-                  Schnellübersicht für Mitarbeiter
-                </p>
-              </div>
-              <!-- Zeitraum Auswahl -->
-              <div class="col-2">
-                <div
-                  class="d-flex align-items-left justify-content-top gap-2 date-box"
-                  id="dateRangeBox"
-                >
-                  <i class="ms-2 bi bi-calendar3 fs-3 text-black"></i>
-                  <div>
-                    <strong class="ms-2 mt-0 fw-semibold">Zeitraum</strong>
-                    <div
-                      id="dateRangeDisplay"
-                      class="ms-2 mt-0 fw-semibold"
-                    ></div>
-                  </div>
-                  <input
-                    type="text"
-                    id="dateRangePicker"
-                    style="position: absolute; opacity: 0; pointer-events: none"
-                  />
+            <div class="col mb-2 ms-3">
+              <h1 class="mb-0 heading">
+                3CX Dashboard - Rufgruppe Dietmannsried
+              </h1>
+              <p class="mt-0 mb-0 text-muted subheading1">
+                Schnellübersicht für Mitarbeiter
+              </p>
+            </div>
+            <!-- Zeitraum Auswahl -->
+            <div class="col-2">
+              <div
+                class="d-flex align-items-left justify-content-top gap-2 date-box"
+                id="dateRangeBox" role="button" tabindex="0"
+              >
+                <i class="ms-2 bi bi-calendar3 fs-3 text-black"></i>
+                <div>
+                  <span class="date-label ms-2">Zeitraum auswählen</span>
+                  <div
+                    id="dateRangeDisplay"
+                    class="ms-2 mt-0 fw-semibold"
+                  ></div>
                 </div>
+                <input
+                  type="text"
+                  id="dateRangePicker"
+                  style="position: absolute; opacity: 0; pointer-events: none"
+                />
               </div>
             </div>
           </div>

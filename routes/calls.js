@@ -8,9 +8,6 @@ module.exports = (pool) => {
     try {
       const { start, end } = req.query;
 
-      console.log("Start:", start);
-      console.log("Ende", end);
-
       const result = await pool.query(`
       SELECT COUNT(DISTINCT call_id) AS total_calls
       FROM call_reports
@@ -33,9 +30,6 @@ module.exports = (pool) => {
   router.get("/dietmannsried/answered", async (req, res) => {
     try {
       const { start, end } = req.query;
-
-      console.log("Start:", start);
-      console.log("Ende", end);
 
       const result = await pool.query(`
             SELECT COUNT(DISTINCT c.call_id) AS answered_calls
@@ -70,9 +64,6 @@ module.exports = (pool) => {
     try {
       const { start, end } = req.query;
 
-      console.log("Start:", start);
-      console.log("Ende", end);
-
       const result = await pool.query(`
       SELECT COUNT(DISTINCT call_id) AS missed_calls
       FROM call_reports
@@ -96,9 +87,6 @@ module.exports = (pool) => {
   router.get("/dietmannsried/forwarded-callcenter", async (req, res) => {
     try {
       const { start, end } = req.query;
-
-      console.log("Start:", start);
-      console.log("Ende", end);
 
       const result = await pool.query(`
         SELECT COUNT(DISTINCT c.call_id) AS an_callcenter_weitergeleitet
@@ -130,9 +118,6 @@ module.exports = (pool) => {
   router.get("/dietmannsried/ended-before-answer", async (req, res) => {
     try {
       const { start, end } = req.query;
-
-      console.log("Start:", start);
-      console.log("Ende", end);
 
       const result = await pool.query(`
       SELECT COUNT(DISTINCT c.call_id) AS vor_annahme_beendet
@@ -183,9 +168,6 @@ module.exports = (pool) => {
     try {
       const { start, end } = req.query;
 
-      console.log("Start:", start);
-      console.log("Ende", end);
-
       const result = await pool.query(`
       SELECT COUNT(DISTINCT call_id) AS ausgehende_anrufe
       FROM call_reports
@@ -209,9 +191,6 @@ module.exports = (pool) => {
   router.get("/dietmannsried/average-talk-time", async (req, res) => {
     try {
       const { start, end } = req.query;
-
-      console.log("Start:", start);
-      console.log("Ende", end);
 
       const result = await pool.query(`
       SELECT
@@ -245,9 +224,6 @@ module.exports = (pool) => {
   router.get("/dietmannsried/average-ring-time", async (req, res) => {
     try {
       const { start, end } = req.query;
-
-      console.log("Start:", start);
-      console.log("Ende", end);
 
       const result = await pool.query(`
       SELECT
