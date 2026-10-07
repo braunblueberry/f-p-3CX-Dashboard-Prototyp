@@ -1,16 +1,21 @@
 const express = require("express");
 const path = require("path");
+
+const livereload = require("livereload");
+const connectLivereload = require("connect-livereload");
+
 const { Pool } = require("pg");
 require("dotenv").config();
 
 const app = express();
 const PORT = 3000;
 
-/*
-app.get("/", (req, res) => {
-    res.send("3CX Dashboard Server läuft!");
-});
-*/
+// Live Reload für automatische Browser-Aktualisierung
+const liveReloadServer = livereload.createServer();
+
+liveReloadServer.watch(path.join(__dirname, "public"));
+
+app.use(connectLivereload());
 
 // Verbindung zu PostgreSQL
 const pool = new Pool({

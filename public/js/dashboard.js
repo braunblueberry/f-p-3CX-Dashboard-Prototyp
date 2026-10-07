@@ -1,6 +1,11 @@
+// =====================================================
+// ZEITRAUM & DATUMSAUSWAHL
+// Standardzeitraum und Flatpickr-Datepicker
+// =====================================================
 const defaultStart = "2026-01-01";
 const defaultEnd = "2026-01-31";
 
+// Datum für API formatieren: YYYY-MM-DD
 function formatDateForApi(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -9,15 +14,18 @@ function formatDateForApi(date) {
   return `${year}-${month}-${day}`;
 }
 
+// Datum für Anzeige formatieren: DD.MM.YYYY
 function formatDateForDisplay(dateString) {
   const [year, month, day] = dateString.split("-");
 
   return `${day}.${month}.${year}`;
 }
 
+// Standardzeitraum im Dashboard anzeigen
 document.getElementById("dateRangeDisplay").textContent =
   `${formatDateForDisplay(defaultStart)} - ${formatDateForDisplay(defaultEnd)}`;
 
+// Flatpickr konfigurieren
 const dateRangePicker = flatpickr("#dateRangePicker", {
   mode: "range",
   dateFormat: "Y-m-d",
@@ -36,50 +44,49 @@ const dateRangePicker = flatpickr("#dateRangePicker", {
       document.getElementById("dateRangeDisplay").textContent =
         `${displayStart} - ${displayEnd}`;
 
-      // Für API formatieren
       const apiStart = formatDateForApi(startDate);
       const apiEnd = formatDateForApi(endDate);
 
-      // Gesamtanrufe neu laden
+      // API-Daten für den Zeitraum neu laden
       loadTotalCallsDietmannsried(apiStart, apiEnd);
-
-      // Angenommene Anrufe neu laden
       loadAnsweredCallsDietmannsried(apiStart, apiEnd);
-
-      // Verpasste Anrufe neu laden
       loadMissedCallsDietmannsried(apiStart, apiEnd);
-
-      // Callcenter-Weiterleitungen neu laden
       loadForwardedCallcenterDietmannsried(apiStart, apiEnd);
-
-      // Vor Annahme beendet neu laden
       loadEndedBeforeAnswerDietmannsried(apiStart, apiEnd);
-
-      // Ausgehende Anrufe neu laden
       loadOutboundCallsDietmannsried(apiStart, apiEnd);
-
-      // Durchschnittliche Gesprächsdauer neu laden
       loadAverageTalkTimeDietmannsried(apiStart, apiEnd);
-
-      // Durchschnittliche Klingeldauer neu laden
       loadAverageRingTimeDietmannsried(apiStart, apiEnd);
     }
   },
 });
 
+// Datepicker beim Klick auf Zeitraum-Box öffnen
 document.getElementById("dateRangeBox").addEventListener("click", () => {
   dateRangePicker.open();
 });
 
+
+// =====================================================
+// DIAGRAMME
+// Chart.js und DataLabels konfigurieren
+// =====================================================
+
+// DataLabels-Plugin global registrieren
 Chart.register(ChartDataLabels);
+
+// ----------------------------------------------------
+// Diagramm 1: Gesamtanrufe im Monatsverlauf
+// ----------------------------------------------------
 
 const monthlyChart = document.getElementById("monthlyChart");
 const monthlyLabels = [];
 
+// Monat Mai: 1.05. bis 31.05.
 for (let day = 1; day <= 31; day++) {
   monthlyLabels.push(`${day.toString().padStart(2, "0")}.05`);
 }
 
+// Daten des Diagramms: Gesamtanrufe pro Tag (Beispieldaten)
 const monthlyData = {
   labels: monthlyLabels,
 
@@ -94,6 +101,7 @@ const monthlyData = {
 
       tension: 0.1,
 
+      // Linienfarbe und -dicke
       segment: {
         borderColor: (ctx) => {
           const index = ctx.p0DataIndex;
@@ -121,6 +129,7 @@ const monthlyData = {
   ],
 };
 
+// Darstellung und Optionen des Diagramms
 const monthlyConfig = {
   type: "line",
   data: monthlyData,
@@ -188,15 +197,22 @@ const monthlyConfig = {
   },
 };
 
+// Diagramm erstellen
 new Chart(monthlyChart, monthlyConfig);
+
+// ----------------------------------------------------
+// Diagramm 2: Nicht angenommene Anrufe
+// ----------------------------------------------------
 
 const missedCallsChart = document.getElementById("missedCallsChart");
 const missedCallsLabels = [];
 
+// Monat Mai: 1.05. bis 31.05.
 for (let day = 1; day <= 31; day++) {
   missedCallsLabels.push(`${day.toString().padStart(2, "0")}.05`);
 }
 
+// Daten des Diagramms: Nicht angenommene Anrufe pro Tag (Beispieldaten)
 const missedCallsData = {
   labels: missedCallsLabels,
   datasets: [
@@ -259,15 +275,22 @@ const missedCallsConfig = {
   },
 };
 
+// Diagramm erstellen
 new Chart(missedCallsChart, missedCallsConfig);
+
+// ----------------------------------------------------
+// Diagramm 3: Angenommene Anrufe
+// ----------------------------------------------------
 
 const answeredCallsChart = document.getElementById("answeredCallsChart");
 const answeredCallsLabels = [];
 
+// Stunden von 07:00 bis 17:00 Uhr
 for (let hour = 7; hour <= 17; hour++) {
   answeredCallsLabels.push(`${hour.toString().padStart(2, "0")} Uhr`);
 }
 
+// Daten des Balkendiagramms: Angenommene Anrufe pro Stunde (Beispieldaten)
 const answeredCallsData = {
   labels: answeredCallsLabels,
   datasets: [
@@ -281,6 +304,7 @@ const answeredCallsData = {
   ],
 };
 
+// Darstellung und Optionen des Balkendiagramms
 const answeredCallsConfig = {
   type: "bar",
   data: answeredCallsData,
@@ -314,17 +338,25 @@ const answeredCallsConfig = {
   },
 };
 
+// Diagramm erstellen
 new Chart(answeredCallsChart, answeredCallsConfig);
+
+// ----------------------------------------------------
+// Diagramm 4: Anrufaufkommen nach Uhrzeit
+// Inbound, Outbound und Angenommene Anrufe pro Stunde
+// ----------------------------------------------------
 
 const inboundOutboundCallsChart = document.getElementById(
   "inboundOutboundCallsChart",
 );
 const inboundOutboundCallsLabels = [];
 
+// Stunden von 07:00 bis 17:00 Uhr
 for (let hour = 7; hour <= 17; hour++) {
   inboundOutboundCallsLabels.push(`${hour.toString().padStart(2, "0")} Uhr`);
 }
 
+// Daten des Balkendiagramms: Inbound, Outbound und Angenommene Anrufe pro Stunde (Beispieldaten)
 const inboundOutboundCallsData = {
   labels: inboundOutboundCallsLabels,
   datasets: [
@@ -354,6 +386,7 @@ const inboundOutboundCallsData = {
   ],
 };
 
+// Darstellung und Optionen des Diagramms
 const inboundOutboundCallsConfig = {
   type: "bar",
   data: inboundOutboundCallsData,
@@ -389,9 +422,16 @@ const inboundOutboundCallsConfig = {
   },
 };
 
+// Diagramm erstellen
 new Chart(inboundOutboundCallsChart, inboundOutboundCallsConfig);
 
-// KPI Ladeanimation starten
+// =====================================================
+// KPI-ANIMATION
+// Lade- und Aktualisierungsanimation
+// für die Kennzahlen
+// =====================================================
+
+// Ladeanimation starten
 function startKpiLoading(elementId) {
   const element = document.getElementById(elementId);
 
@@ -399,7 +439,7 @@ function startKpiLoading(elementId) {
   element.classList.add("kpi-loading");
 }
 
-// KPI mit neuem Wert aktualiseren
+// KPI mit neuem Wert aktualisieren
 function updateKpi(elementId, value) {
   const element = document.getElementById(elementId);
 
@@ -413,7 +453,13 @@ function updateKpi(elementId, value) {
   element.classList.add("kpi-updated");
 }
 
-// Gesamtanrufe API
+// =====================================================
+// API-Daten
+// Kennzahlen vom Express-Backend laden
+// und im Dashboard anzeigen
+// =====================================================
+
+// Gesamtanrufe
 async function loadTotalCallsDietmannsried(start, end) {
   const elementId = "totalCallsDietmannsried";
 
@@ -440,9 +486,8 @@ async function loadTotalCallsDietmannsried(start, end) {
   }
 }
 
-loadTotalCallsDietmannsried(defaultStart, defaultEnd);
 
-// Angenommene Anrufe API
+// Angenommene Anrufe
 async function loadAnsweredCallsDietmannsried(start, end) {
   const elementId = "answeredCallsDietmannsried";
 
@@ -468,9 +513,8 @@ async function loadAnsweredCallsDietmannsried(start, end) {
   }
 }
 
-loadAnsweredCallsDietmannsried(defaultStart, defaultEnd);
 
-// Verpasste Anrufe API
+// Verpasste Anrufe
 async function loadMissedCallsDietmannsried(start, end) {
   const elementId = "missedCallsDietmannsried";
   startKpiLoading(elementId);
@@ -494,9 +538,8 @@ async function loadMissedCallsDietmannsried(start, end) {
   }
 }
 
-loadMissedCallsDietmannsried(defaultStart, defaultEnd);
 
-// An Callcenter weitergeleitete Anrufe API
+// An Callcenter weitergeleitete Anrufe
 async function loadForwardedCallcenterDietmannsried(start, end) {
   const elementId = "forwardedCallcenterDietmannsried";
   startKpiLoading(elementId);
@@ -523,9 +566,8 @@ async function loadForwardedCallcenterDietmannsried(start, end) {
   }
 }
 
-loadForwardedCallcenterDietmannsried(defaultStart, defaultEnd);
 
-// Vor Annahme beendet API
+// Vor Annahme beendet
 async function loadEndedBeforeAnswerDietmannsried(start, end) {
   const elementId = "endedBeforeAnswerDietmannsried";
   startKpiLoading(elementId);
@@ -549,9 +591,8 @@ async function loadEndedBeforeAnswerDietmannsried(start, end) {
   }
 }
 
-loadEndedBeforeAnswerDietmannsried(defaultStart, defaultEnd);
 
-// Ausgehende Anrufe API
+// Ausgehende Anrufe
 async function loadOutboundCallsDietmannsried(start, end) {
   const elementId = "outboundCallsDietmannsried";
   startKpiLoading(elementId);
@@ -575,9 +616,8 @@ async function loadOutboundCallsDietmannsried(start, end) {
   }
 }
 
-loadOutboundCallsDietmannsried(defaultStart, defaultEnd);
 
-// durchschnittl. Gesprächsdauer API
+// durchschnittliche Gesprächsdauer 
 async function loadAverageTalkTimeDietmannsried(start, end) {
   const elementId = "averageTalkTimeDietmannsried";
   startKpiLoading(elementId);
@@ -604,9 +644,8 @@ async function loadAverageTalkTimeDietmannsried(start, end) {
   }
 }
 
-loadAverageTalkTimeDietmannsried(defaultStart, defaultEnd);
 
-// durchschnittl. Klingeldauer API
+// durchschnittliche Klingeldauer
 async function loadAverageRingTimeDietmannsried(start, end) {
   const elementId = "averageRingTimeDietmannsried";
   startKpiLoading(elementId);
@@ -633,4 +672,16 @@ async function loadAverageRingTimeDietmannsried(start, end) {
   }
 }
 
+// =====================================================
+// DASHBOARD INITIALISIERUNG
+// API-Daten für den Standardzeitraum abrufen
+// =====================================================
+
+loadTotalCallsDietmannsried(defaultStart, defaultEnd);
+loadAnsweredCallsDietmannsried(defaultStart, defaultEnd);
+loadMissedCallsDietmannsried(defaultStart, defaultEnd);
+loadForwardedCallcenterDietmannsried(defaultStart, defaultEnd);
+loadEndedBeforeAnswerDietmannsried(defaultStart, defaultEnd);
+loadOutboundCallsDietmannsried(defaultStart, defaultEnd);
+loadAverageTalkTimeDietmannsried(defaultStart, defaultEnd);
 loadAverageRingTimeDietmannsried(defaultStart, defaultEnd);
