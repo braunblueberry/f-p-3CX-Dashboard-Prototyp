@@ -322,5 +322,74 @@ module.exports = (pool) => {
     }
   });
 
+  // Nicht angenommene Anrufe pro Tag - Dietmannsried
+  router.get("/dietmannsried/missed-calls-detail", async (req, res) => {
+    try {
+      const { start, end } = req.query;
+
+      const result = await pool.query(
+        `
+      SELECT
+        days.date,
+
+        -- Gesamtanrufe
+
+        (
+          SELECT COUNT(DISTINCT c.call_id)
+          FROM call_reports c
+          WHERE c.call_time >= days.date
+            AND c.call_time < days.date + INTERVAL '1 day'
+            AND c.caller_to = 'Rufgruppe Dietmannsried (2400)'
+        ) AS total_calls,
+        
+        -- Verpasste Anrufe
+        (
+          SELECT COUNT(DISTINCT c.call_id)
+          FROM call_reports c
+          WHERE c.call_time >= days.date
+            AND c.call_time < days.date + INTERVAL '1 day'
+            AND c.caller_to = 'Rufgruppe Dietmannsried (2400)'
+            AND c.status = 'Unanswered'
+        ) AS missed_calls,
+        
+        -- An Callcenter weitergeleitet
+        (
+          SELECT COUNT(DISTINCT c.call_id)
+          FROM call_reports c
+          WHERE c.call_time >= days.date
+            AND c.call_time < days.date + INTERVAL '1 day'
+            AND c.caller_to = 'Callcenter Dietmannsried (5806)'
+
+            AND c.call_id IN (
+              SELECT DISTINCT r.call_id
+              FROM call_reports r
+              WHERE r.call_time >= days.date
+                AND r.call_time < days.date + INTERVAL '1 day'
+                AND r.caller_to = 'Rufgruppe Dietmannsried (2400)'
+                AND r.status = 'Unanswered'
+            )
+        ) AS forwarded_calls
+
+      FROM generate_series(
+        $1::date,
+        $2::date,
+        INTERVAL '1 day'
+      ) AS days(date)
+
+      ORDER BY days.date
+      `,
+        [start, end],
+      );
+
+      res.json(result.rows);
+    } catch (error) {
+      console.error("API-Fehler:", error);
+
+      res.status(500).json ({
+        error: "Fehler beim Abrufen der täglichen Anrufe",
+      });
+    }
+  });
+
   return router;
 };

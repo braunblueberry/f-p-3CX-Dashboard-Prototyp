@@ -58,6 +58,7 @@ const dateRangePicker = flatpickr("#dateRangePicker", {
       loadAverageRingTimeDietmannsried(apiStart, apiEnd);
       // Diagramme
       loadDailyTotalCallsDietmannsried(apiStart, apiEnd);
+      loadDailyMissedCallsDietmannsried(apiStart, apiEnd);
     }
   },
 });
@@ -229,46 +230,98 @@ const monthlyConfig = {
 // Diagramm erstellen
 const monthlyChart = new Chart(monthlyChartCanvas, monthlyConfig);
 
-// ----------------------------------------------------
-// Diagramm 2: Nicht angenommene Anrufe
-// ----------------------------------------------------
+// ----------------------------------------------
+// Ladefunktion - Tägliche Gesamtanrufe Dietmannsried
+// ----------------------------------------------
+async function loadDailyTotalCallsDietmannsried(start, end) {
+  try {
+    const response = await fetch(
+      `/api/calls/dietmannsried/daily-total?start=${start}&end=${end}`,
+    );
 
-const missedCallsChart = document.getElementById("missedCallsChart");
-const missedCallsLabels = [];
+    if (!response.ok) {
+      throw new Error("Fehler beim Laden der Diagrammdaten");
+    }
 
-// Monat Mai: 1.05. bis 31.05.
-for (let day = 1; day <= 31; day++) {
-  missedCallsLabels.push(`${day.toString().padStart(2, "0")}.05`);
+    const data = await response.json();
+
+    // Vollständige Datumswerte speichern
+    const dates = data.map((row) => {
+      return row.date;
+    });
+
+    // Datum für die X-Achse formatieren
+    const labels = data.map((row) => {
+      const date = new Date(row.date);
+
+      const weekday = date.toLocaleDateString("de-DE", {
+        weekday: "short",
+      });
+
+      const dateFormatted = date.toLocaleDateString("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+      });
+
+      return `${weekday} ${dateFormatted}`;
+    });
+
+    // Anzahl der Anrufe in Zahlen umwandeln
+    const values = data.map((row) => {
+      return Number(row.total_calls);
+    });
+
+    // Datumswerte am Chart speichern
+    monthlyChart.dates = dates;
+
+    // Diagrammdaten aktualisieren
+    monthlyChart.data.labels = labels;
+    monthlyChart.data.datasets[0].data = values;
+
+    // Diagramm neu zeichnen
+    monthlyChart.update();
+  } catch (error) {
+    console.error("Fehler beim Laden der Diagrammdaten:", error);
+  }
 }
 
-// Daten des Diagramms: Nicht angenommene Anrufe pro Tag (Beispieldaten)
+// ----------------------------------------------------
+// Diagramm 2: Nicht angenommene Anrufe im Detail
+// ----------------------------------------------------
+
+const missedCallsChartCanvas = document.getElementById("missedCallsChart");
+
+// Daten des Diagramms
 const missedCallsData = {
-  labels: missedCallsLabels,
+  labels: [],
   datasets: [
     {
       label: "Gesamtanrufe",
-      data: [
-        0, 0, 2, 38, 28, 35, 30, 13, 0, 1, 25, 2, 32, 0, 1, 40, 17, 34, 27, 9,
-        0, 1, 20, 21, 12, 14, 0, 1, 1,
-      ],
+      data: [],
       backgroundColor: ["blue"],
       borderColor: ["blue"],
       borderWidth: 1,
     },
 
     {
+      label: "Verpasste Anrufe",
+      data: [],
+      backgroundColor: ["red"],
+      borderColor: ["red"],
+      borderWidth: 1,
+    },
+
+    {
       label: "An Callcenter weitergeleitet",
-      data: [
-        0, 0, 1, 27, 23, 18, 19, 5, 0, 0, 16, 10, 18, 2, 18, 1, 0, 29, 13, 24,
-        26, 5, 1, 0, 0, 14, 14, 12, 7, 0, 3,
-      ],
-      backgroundColor: ["orange"],
-      borderColor: ["orange"],
+      data: [],
+      backgroundColor: ["lightblue"],
+      borderColor: ["lightblue"],
       borderWidth: 1,
     },
   ],
 };
 
+// Darstellung und Optionen des Diagramms
 const missedCallsConfig = {
   type: "bar",
   data: missedCallsData,
@@ -279,10 +332,11 @@ const missedCallsConfig = {
 
     scales: {
       y: {
-        min: 0,
-        max: 50,
+        beginAtZero: true,
+        //min: 0,
+        //max: 50,
         ticks: {
-          stepSize: 10,
+          //stepSize: 10,
         },
       },
     },
@@ -299,13 +353,80 @@ const missedCallsConfig = {
       legend: {
         display: true,
         position: "bottom",
+
       },
     },
   },
 };
 
 // Diagramm erstellen
-new Chart(missedCallsChart, missedCallsConfig);
+const missedCallsChart = new Chart(missedCallsChartCanvas, missedCallsConfig);
+
+// --------------------------------------------------------------
+// Ladefunktion - Nicht angenommene Anrufe pro Tag Dietmannsried
+// --------------------------------------------------------------
+async function loadDailyMissedCallsDietmannsried(start, end) {
+  try {
+    const response = await fetch(
+      `/api/calls/dietmannsried/missed-calls-detail?start=${start}&end=${end}`,
+    );
+
+    if (!response.ok) {
+      throw new Error("Fehler beim Laden der Diagrammdaten");
+    }
+
+    const data = await response.json();
+
+    // Vollständige Datumswerte speichern
+    const dates = data.map((row) => {
+      return row.date;
+    });
+
+    // Datum für die X-Achse formatieren
+    const labels = data.map((row) => {
+      const date = new Date(row.date);
+
+      const weekday = date.toLocaleDateString("de-DE", {
+        weekday: "short",
+      });
+
+      const dateFormatted = date.toLocaleDateString("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+      });
+
+      return `${weekday} ${dateFormatted}`;
+    });
+
+    // Gesamtanrufe
+    const totalValues = data.map((row) => {
+      return Number(row.total_calls);
+    });
+
+    // Nicht angenommene Anrufe
+    const missedValues = data.map((row) => {
+      return Number(row.missed_calls);
+    });
+
+    // An Callcenter weitergeleitete Anrufe
+    const forwardedValues = data.map((row) => {
+      return Number(row.forwarded_calls);
+    });
+
+    // X-Achse aktualisieren
+    missedCallsChart.data.labels = labels;
+
+    // Drei Balken-Datensätze aktualisieren
+    missedCallsChart.data.datasets[0].data = totalValues;
+    missedCallsChart.data.datasets[1].data = missedValues;
+    missedCallsChart.data.datasets[2].data = forwardedValues;
+
+    // Diagramm neu zeichnen
+    missedCallsChart.update();
+  } catch (error) {
+    console.error("Fehler beim Laden der Diagrammdaten:", error);
+  }
+}
 
 // ----------------------------------------------------
 // Diagramm 3: Angenommene Anrufe
@@ -694,59 +815,6 @@ async function loadAverageRingTimeDietmannsried(start, end) {
   }
 }
 
-// Tägliche Gesamtanrufe Dietmannsried
-async function loadDailyTotalCallsDietmannsried(start, end) {
-  try {
-    const response = await fetch(
-      `/api/calls/dietmannsried/daily-total?start=${start}&end=${end}`,
-    );
-
-    if (!response.ok) {
-      throw new Error("Fehler beim Laden der Diagrammdaten");
-    }
-
-    const data = await response.json();
-
-    // Vollständige Datumswerte speichern
-    const dates = data.map((row) => {
-      return row.date;
-    });
-
-    // Datum für die X-Achse formatieren
-    const labels = data.map((row) => {
-      const date = new Date(row.date);
-
-      const weekday = date.toLocaleDateString("de-DE", {
-        weekday: "short",
-      });
-
-      const dateFormatted = date.toLocaleDateString("de-DE", {
-        day: "2-digit",
-        month: "2-digit",
-      });
-
-      return `${weekday} ${dateFormatted}`;
-    });
-
-    // Anzahl der Anrufe in Zahlen umwandeln
-    const values = data.map((row) => {
-      return Number(row.total_calls);
-    });
-
-    // Datumswerte am Chart speichern
-    monthlyChart.dates = dates;
-
-    // Diagrammdaten aktualisieren
-    monthlyChart.data.labels = labels;
-    monthlyChart.data.datasets[0].data = values;
-
-    // Diagramm neu zeichnen
-    monthlyChart.update();
-  } catch (error) {
-    console.error("Fehler beim Laden der Diagrammdaten:", error);
-  }
-}
-
 // =====================================================
 // DASHBOARD INITIALISIERUNG
 // API-Daten für den Standardzeitraum abrufen
@@ -762,3 +830,4 @@ loadAverageTalkTimeDietmannsried(defaultStart, defaultEnd);
 loadAverageRingTimeDietmannsried(defaultStart, defaultEnd);
 // Diagramme
 loadDailyTotalCallsDietmannsried(defaultStart, defaultEnd);
+loadDailyMissedCallsDietmannsried(defaultStart, defaultEnd);
