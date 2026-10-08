@@ -56,6 +56,8 @@ const dateRangePicker = flatpickr("#dateRangePicker", {
       loadOutboundCallsDietmannsried(apiStart, apiEnd);
       loadAverageTalkTimeDietmannsried(apiStart, apiEnd);
       loadAverageRingTimeDietmannsried(apiStart, apiEnd);
+      // Diagramme
+      loadDailyTotalCallsDietmannsried(apiStart, apiEnd);
     }
   },
 });
@@ -74,54 +76,102 @@ document.getElementById("dateRangeBox").addEventListener("click", () => {
 Chart.register(ChartDataLabels);
 
 // ----------------------------------------------------
-// Diagramm 1: Gesamtanrufe im Monatsverlauf
+// Diagramm 1: Gesamtanrufe im Zeitraum
 // ----------------------------------------------------
 
-const monthlyChart = document.getElementById("monthlyChart");
-const monthlyLabels = [];
+const monthlyChartCanvas = document.getElementById("monthlyChart");
 
-// Monat Mai: 1.05. bis 31.05.
-for (let day = 1; day <= 31; day++) {
-  monthlyLabels.push(`${day.toString().padStart(2, "0")}.05`);
+// Farben für die einzelnen Wochen
+const weekColors = ["blue", "green", "orange", "red", "purple", "brown"];
+
+// Ermittelt, zu welcher Woche ein Datum gehört
+// Woche beginnt Montag und endet Sonntag
+function getWeekIndex(dateString, startDateString) {
+  const date = new Date(dateString);
+  const startDate = new Date(startDateString);
+
+  // JavaScript: Sonntag = 0, Montag = 1, ...
+  // Umwandlung zu: Montag = 0, ..., Sonntag = 6
+  const startDay = (startDate.getDay() + 6) % 7;
+
+  // Abstand zwischen aktuellem Datum und Startdatum in Tagen
+  const diffDays = Math.round((date - startDate) / (1000 * 60 * 60 * 24));
+
+  return Math.floor((startDay + diffDays) / 7);
 }
 
-// Daten des Diagramms: Gesamtanrufe pro Tag (Beispieldaten)
+// Erstellt die dynamische Legende
+function createWeekLegend(chart) {
+  const dates = chart.dates;
+
+  if (!dates || dates.length === 0) {
+    return [];
+  }
+
+  const weeks = [];
+
+  dates.forEach((dateString) => {
+    const weekIndex = getWeekIndex(dateString, dates[0]);
+
+    if (!weeks[weekIndex]) {
+      weeks[weekIndex] = {
+        start: dateString,
+        end: dateString,
+      };
+    } else {
+      weeks[weekIndex].end = dateString;
+    }
+  });
+
+  return weeks.map((week, index) => {
+    const start = new Date(week.start);
+    const end = new Date(week.end);
+
+    const startFormatted = start.toLocaleDateString("de-DE", {
+      day: "2-digit",
+      month: "2-digit",
+    });
+
+    const endFormatted = end.toLocaleDateString("de-DE", {
+      day: "2-digit",
+      month: "2-digit",
+    });
+
+    const color = weekColors[index % weekColors.length];
+
+    return {
+      text: `Woche ${index + 1} (${startFormatted} - ${endFormatted})`,
+      strokeStyle: color,
+      fillStyle: color,
+    };
+  });
+}
+
+// Daten des Diagramms
 const monthlyData = {
-  labels: monthlyLabels,
+  labels: [],
 
   datasets: [
     {
       label: "Gesamtanrufe",
-
-      data: [
-        0, 0, 2, 38, 28, 35, 30, 13, 0, 1, 25, 24, 25, 2, 32, 0, 1, 40, 17, 34,
-        27, 9, 0, 1, 20, 21, 12, 14, 0, 1, 1,
-      ],
+      data: [],
 
       tension: 0.1,
 
-      // Linienfarbe und -dicke
+      // Linienfarbe abhängig von der jeweiligen Woche
       segment: {
         borderColor: (ctx) => {
           const index = ctx.p0DataIndex;
 
-          if (index < 3) {
-            return "yellow";
-          }
+          const dates = ctx.chart.dates;
 
-          if (index < 10) {
+          if (!dates || dates.length === 0) {
             return "blue";
           }
 
-          if (index < 17) {
-            return "green";
-          }
+          const weekIndex = getWeekIndex(dates[index], dates[0]);
 
-          if (index < 24) {
-            return "orange";
-          }
-
-          return "red";
+          return weekColors[weekIndex % weekColors.length];
         },
       },
     },
@@ -139,10 +189,9 @@ const monthlyConfig = {
 
     scales: {
       y: {
-        min: 0,
-        max: 50,
+        beginAtZero: true,
         ticks: {
-          stepSize: 10,
+          //stepSize: 10,
         },
       },
     },
@@ -152,6 +201,7 @@ const monthlyConfig = {
         anchor: "end",
         align: "top",
         offset: 0,
+
         font: {
           size: 11,
         },
@@ -166,29 +216,9 @@ const monthlyConfig = {
           pointStyle: "circle",
           padding: 10,
 
-          generateLabels: function () {
-            return [
-              {
-                text: "Woche 1 (04.05.-10.05.)",
-                strokeStyle: "blue",
-                fillStyle: "blue",
-              },
-              {
-                text: "Woche 2 (11.05.-17.05.)",
-                strokeStyle: "green",
-                fillStyle: "green",
-              },
-              {
-                text: "Woche 3 (18.05.-24.05.)",
-                strokeStyle: "orange",
-                fillStyle: "orange",
-              },
-              {
-                text: "Woche 4 (25.05.-31.05.)",
-                strokeStyle: "red",
-                fillStyle: "red",
-              },
-            ];
+          // Legende anhand des ausgewählten Zeitraums erzeugen
+          generateLabels: function (chart) {
+            return createWeekLegend(chart);
           },
         },
       },
@@ -197,7 +227,7 @@ const monthlyConfig = {
 };
 
 // Diagramm erstellen
-new Chart(monthlyChart, monthlyConfig);
+const monthlyChart = new Chart(monthlyChartCanvas, monthlyConfig);
 
 // ----------------------------------------------------
 // Diagramm 2: Nicht angenommene Anrufe
@@ -485,7 +515,6 @@ async function loadTotalCallsDietmannsried(start, end) {
   }
 }
 
-
 // Angenommene Anrufe
 async function loadAnsweredCallsDietmannsried(start, end) {
   const elementId = "answeredCallsDietmannsried";
@@ -512,7 +541,6 @@ async function loadAnsweredCallsDietmannsried(start, end) {
   }
 }
 
-
 // Verpasste Anrufe
 async function loadMissedCallsDietmannsried(start, end) {
   const elementId = "missedCallsDietmannsried";
@@ -536,7 +564,6 @@ async function loadMissedCallsDietmannsried(start, end) {
     document.getElementById(elementId).classList.remove("kpi-loading");
   }
 }
-
 
 // An Callcenter weitergeleitete Anrufe
 async function loadForwardedCallcenterDietmannsried(start, end) {
@@ -565,7 +592,6 @@ async function loadForwardedCallcenterDietmannsried(start, end) {
   }
 }
 
-
 // Vor Annahme beendet
 async function loadEndedBeforeAnswerDietmannsried(start, end) {
   const elementId = "endedBeforeAnswerDietmannsried";
@@ -589,7 +615,6 @@ async function loadEndedBeforeAnswerDietmannsried(start, end) {
     document.getElementById(elementId).classList.remove("kpi-loading");
   }
 }
-
 
 // Ausgehende Anrufe
 async function loadOutboundCallsDietmannsried(start, end) {
@@ -615,8 +640,7 @@ async function loadOutboundCallsDietmannsried(start, end) {
   }
 }
 
-
-// durchschnittliche Gesprächsdauer 
+// durchschnittliche Gesprächsdauer
 async function loadAverageTalkTimeDietmannsried(start, end) {
   const elementId = "averageTalkTimeDietmannsried";
   startKpiLoading(elementId);
@@ -642,7 +666,6 @@ async function loadAverageTalkTimeDietmannsried(start, end) {
     document.getElementById(elementId).classList.remove("kpi-loading");
   }
 }
-
 
 // durchschnittliche Klingeldauer
 async function loadAverageRingTimeDietmannsried(start, end) {
@@ -671,6 +694,59 @@ async function loadAverageRingTimeDietmannsried(start, end) {
   }
 }
 
+// Tägliche Gesamtanrufe Dietmannsried
+async function loadDailyTotalCallsDietmannsried(start, end) {
+  try {
+    const response = await fetch(
+      `/api/calls/dietmannsried/daily-total?start=${start}&end=${end}`,
+    );
+
+    if (!response.ok) {
+      throw new Error("Fehler beim Laden der Diagrammdaten");
+    }
+
+    const data = await response.json();
+
+    // Vollständige Datumswerte speichern
+    const dates = data.map((row) => {
+      return row.date;
+    });
+
+    // Datum für die X-Achse formatieren
+    const labels = data.map((row) => {
+      const date = new Date(row.date);
+
+      const weekday = date.toLocaleDateString("de-DE", {
+        weekday: "short",
+      });
+
+      const dateFormatted = date.toLocaleDateString("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+      });
+
+      return `${weekday} ${dateFormatted}`;
+    });
+
+    // Anzahl der Anrufe in Zahlen umwandeln
+    const values = data.map((row) => {
+      return Number(row.total_calls);
+    });
+
+    // Datumswerte am Chart speichern
+    monthlyChart.dates = dates;
+
+    // Diagrammdaten aktualisieren
+    monthlyChart.data.labels = labels;
+    monthlyChart.data.datasets[0].data = values;
+
+    // Diagramm neu zeichnen
+    monthlyChart.update();
+  } catch (error) {
+    console.error("Fehler beim Laden der Diagrammdaten:", error);
+  }
+}
+
 // =====================================================
 // DASHBOARD INITIALISIERUNG
 // API-Daten für den Standardzeitraum abrufen
@@ -684,3 +760,5 @@ loadEndedBeforeAnswerDietmannsried(defaultStart, defaultEnd);
 loadOutboundCallsDietmannsried(defaultStart, defaultEnd);
 loadAverageTalkTimeDietmannsried(defaultStart, defaultEnd);
 loadAverageRingTimeDietmannsried(defaultStart, defaultEnd);
+// Diagramme
+loadDailyTotalCallsDietmannsried(defaultStart, defaultEnd);

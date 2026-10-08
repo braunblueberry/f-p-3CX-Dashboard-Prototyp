@@ -1,3 +1,8 @@
+/* =====================================================
+   TYPOGRAFIE
+   Überschriften und Untertitel
+===================================================== */
+
 .heading {
   font-size: 160%;
   font-weight: bold;
@@ -7,53 +12,83 @@
   font-size: 120%;
   font-weight: normal;
 }
+
 .subheading2 {
   font-size: 100%;
 }
+
+
+/* =====================================================
+   ZEITRAUMAUSWAHL
+===================================================== */
+
 .date-box {
-  height: 100%;
   border: 1px solid #ccc;
   border-radius: 12px;
   background-color: #eef5fa;
 }
+
+
+/* =====================================================
+   KPI-KARTEN
+===================================================== */
+
 .smallbox {
-  height: 125px;
+  min-height: 125px;
   border: 1px solid #ccc;
   border-radius: 12px;
   background-color: #eef5fa;
 }
+
+
+/* =====================================================
+   DIAGRAMM-KARTEN
+===================================================== */
+
 .box {
-  height: 300px;
+  min-height: 300px;
   border: 1px solid #ccc;
   border-radius: 12px;
   background-color: #ffffff;
 }
+
+
+/* =====================================================
+   DIAGRAMM-CONTAINER
+   Die Container nutzen den verfügbaren Platz.
+===================================================== */
+
+.chart-container-monthly,
+.chart-container-missedCalls,
+.chart-container-answeredCalls,
+.chart-container-inboundOutboundCalls {
+  width: 100%;
+  min-width: 0;
+  height: 230px;
+}
+
+
+/* =====================================================
+   INFOBOX
+   Zusatzinformation beim Diagramm
+   "Angenommene Anrufe nach Uhrzeit"
+===================================================== */
+
 .sidebox {
-  width: 20%;
   border: 1px solid #ccc;
   border-radius: 12px;
-  height: 80px;
   background-color: #eef5fa;
 }
+
 .info1 {
   font-size: 12px;
 }
-.chart-container-monthly {
-  width: 90%;
-  height: 70%;
-}
-.chart-container-missedCalls {
-  width: 90%;
-  height: 70%;
-}
-.chart-container-answeredCalls {
-  width: 60%;
-  height: 70%;
-}
-.chart-container-inboundOutboundCalls {
-  width: 90%;
-  height: 70%;
-}
+
+
+/* =====================================================
+   KPI-ANIMATION
+===================================================== */
+
 /* KPI wird gerade aktualisiert */
 .kpi-loading {
   opacity: 0.35;
@@ -65,6 +100,14 @@
   animation: kpiFadeIn 0.4s ease;
 }
 
+/* Grundanimation der KPI-Werte */
+.kpi-value {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+/* Einblendanimation */
 @keyframes kpiFadeIn {
   from {
     opacity: 0.35;
@@ -77,9 +120,24 @@
   }
 }
 
-/* Grundanimation */
-.kpi-value {
-  transition:
-    opacity 0.25s ease,
-    transform 0.25s ease;
+
+/* =====================================================
+   RESPONSIVE ANPASSUNGEN
+===================================================== */
+
+@media (max-width: 767.98px) {
+  .heading {
+    font-size: 135%;
+  }
+
+  .subheading1 {
+    font-size: 100%;
+  }
+
+  .chart-container-monthly,
+  .chart-container-missedCalls,
+  .chart-container-answeredCalls,
+  .chart-container-inboundOutboundCalls {
+    height: 280px;
+  }
 }

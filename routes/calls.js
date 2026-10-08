@@ -8,13 +8,16 @@ module.exports = (pool) => {
     try {
       const { start, end } = req.query;
 
-      const result = await pool.query(`
+      const result = await pool.query(
+        `
       SELECT COUNT(DISTINCT call_id) AS total_calls
       FROM call_reports
       WHERE call_time >= $1::date
         AND call_time < ($2::date + INTERVAL '1 day')
         AND caller_to = 'Rufgruppe Dietmannsried (2400)'
-      `, [start, end]);
+      `,
+        [start, end],
+      );
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -31,7 +34,8 @@ module.exports = (pool) => {
     try {
       const { start, end } = req.query;
 
-      const result = await pool.query(`
+      const result = await pool.query(
+        `
             SELECT COUNT(DISTINCT c.call_id) AS answered_calls
             FROM call_reports c
             WHERE c.call_time >= $1::date
@@ -46,8 +50,8 @@ module.exports = (pool) => {
                         AND caller_to = 'Rufgruppe Dietmannsried (2400)'
                     )
                 `,
-                [start, end]
-              );
+        [start, end],
+      );
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -64,14 +68,17 @@ module.exports = (pool) => {
     try {
       const { start, end } = req.query;
 
-      const result = await pool.query(`
+      const result = await pool.query(
+        `
       SELECT COUNT(DISTINCT call_id) AS missed_calls
       FROM call_reports
       WHERE call_time >= $1::date
         AND call_time < ($2::date + INTERVAL '1 day')
         AND caller_to = 'Rufgruppe Dietmannsried (2400)'
         AND status = 'Unanswered'
-    `, [start, end]);
+    `,
+        [start, end],
+      );
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -88,7 +95,8 @@ module.exports = (pool) => {
     try {
       const { start, end } = req.query;
 
-      const result = await pool.query(`
+      const result = await pool.query(
+        `
         SELECT COUNT(DISTINCT c.call_id) AS an_callcenter_weitergeleitet
         FROM call_reports c
         WHERE c.call_time >= $1::date
@@ -102,7 +110,9 @@ module.exports = (pool) => {
           AND caller_to = 'Rufgruppe Dietmannsried (2400)'
           AND status = 'Unanswered'
       )
-  `, [start, end]);
+  `,
+        [start, end],
+      );
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -119,7 +129,8 @@ module.exports = (pool) => {
     try {
       const { start, end } = req.query;
 
-      const result = await pool.query(`
+      const result = await pool.query(
+        `
       SELECT COUNT(DISTINCT c.call_id) AS vor_annahme_beendet
       FROM call_reports c
       WHERE c.call_time >= $1::date
@@ -151,7 +162,9 @@ module.exports = (pool) => {
               'Agent 3, Callcenter (5103)'
             )
         )
-    `, [start, end]);
+    `,
+        [start, end],
+      );
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -168,14 +181,17 @@ module.exports = (pool) => {
     try {
       const { start, end } = req.query;
 
-      const result = await pool.query(`
+      const result = await pool.query(
+        `
       SELECT COUNT(DISTINCT call_id) AS ausgehende_anrufe
       FROM call_reports
       WHERE call_time >= $1::date
         AND call_time < ($2::date + INTERVAL '1 day')
         AND direction = 'Outbound'
         AND caller_from = 'DI, Anmeldung 1 (2410)'
-    `, [start, end]);
+    `,
+        [start, end],
+      );
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -192,7 +208,8 @@ module.exports = (pool) => {
     try {
       const { start, end } = req.query;
 
-      const result = await pool.query(`
+      const result = await pool.query(
+        `
       SELECT
         TO_CHAR(AVG(c.talking), 'MI:SS') || ' min'
           AS durchschnittliche_gespraechsdauer
@@ -208,7 +225,9 @@ module.exports = (pool) => {
             AND call_time < ($2::date + INTERVAL '1 day')
             AND caller_to = 'Rufgruppe Dietmannsried (2400)'
         )
-    `, [start, end]);
+    `,
+        [start, end],
+      );
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -225,7 +244,8 @@ module.exports = (pool) => {
     try {
       const { start, end } = req.query;
 
-      const result = await pool.query(`
+      const result = await pool.query(
+        `
       SELECT
         TO_CHAR(
             AVG(c.ringing) + INTERVAL '0.005 seconds',
@@ -251,7 +271,9 @@ module.exports = (pool) => {
             AND call_time < ($2::date + INTERVAL '1 day')
             AND caller_to = 'Rufgruppe Dietmannsried (2400)'
         )
-    `, [start, end]);
+    `,
+        [start, end],
+      );
 
       res.json(result.rows[0]);
     } catch (error) {
@@ -259,6 +281,43 @@ module.exports = (pool) => {
 
       res.status(500).json({
         error: "Fehler beim Abrufen der durchschnittlichen Klingeldauer",
+      });
+    }
+  });
+
+  // Gesamtanrufe pro Tag - Dietmannsried
+  router.get("/dietmannsried/daily-total", async (req, res) => {
+    try {
+      const { start, end } = req.query;
+
+      const result = await pool.query(
+        `
+      SELECT
+        days.date,
+        COUNT(DISTINCT c.call_id) AS total_calls
+      FROM generate_series(
+        $1::date,
+        $2::date,
+        INTERVAL '1 day'
+      ) AS days(date)
+
+      LEFT JOIN call_reports c
+        ON c.call_time >= days.date
+        AND c.call_time < days.date + INTERVAL '1 day'
+        AND c.caller_to = 'Rufgruppe Dietmannsried (2400)'
+
+      GROUP BY days.date
+      ORDER BY days.date
+      `,
+        [start, end],
+      );
+
+      res.json(result.rows);
+    } catch (error) {
+      console.error("API-Fehler:", error);
+
+      res.status(500).json({
+        error: "Fehler beim Abrufen der täglichen Gesamtanrufe",
       });
     }
   });

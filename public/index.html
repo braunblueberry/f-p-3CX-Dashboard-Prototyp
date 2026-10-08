@@ -4,9 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <!-- CSS-Dateien -->
-    <link rel="stylesheet" href="css/styles.css" />
-
     <title>3CX Dashboard - Rufgruppe Dietmannsried 2026</title>
 
     <!-- Bootstrap CSS -->
@@ -28,6 +25,8 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
     />
+    <!-- CSS-Dateien -->
+    <link rel="stylesheet" href="css/styles.css" />
   </head>
 
   <body class="bg-body-tertiary">
@@ -40,8 +39,8 @@
         <div class="container-fluid justify-content-between">
           <a class="navbar-brand" href="#">
             <img
-              src="\images\fundp_Logo_gesund-bewegen_SZ_rgb.svg"
-              alt="Logo"
+              src="images/fundp_Logo_gesund-bewegen_SZ_rgb.svg"
+              alt="f+p Gesund Bewegen Logo"
               class="img-fluid"
               style="max-width: 80%; height: auto"
             />
@@ -87,10 +86,10 @@
                   <a class="nav-link" href="#">Bad Grönenbach</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="#"></a>
+                  <a class="nav-link" href="#">Dietmannsried</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="#"></a>
+                  <a class="nav-link" href="#">Reha-30</a>
                 </li>
                 <li class="nav-item">
                   <a class="nav-link" href="#"></a>
@@ -118,38 +117,37 @@
           </div>
         </div>
       </nav>
-      <div>
-        <div class="container-fluid">
-          <div class="row align-items-center">
-            <!-- Content -->
-            <div class="col mb-2 ms-3">
-              <h1 class="mb-0 heading">
-                3CX Dashboard - Rufgruppe Dietmannsried
-              </h1>
-              <p class="mt-0 mb-0 text-muted subheading1">
-                Schnellübersicht für Mitarbeiter
-              </p>
-            </div>
-            <!-- Zeitraum Auswahl -->
-            <div class="col-2">
-              <div
-                class="d-flex align-items-left justify-content-top gap-2 date-box"
-                id="dateRangeBox" role="button" tabindex="0"
-              >
-                <i class="ms-2 bi bi-calendar3 fs-3 text-black"></i>
-                <div>
-                  <span class="date-label ms-2">Zeitraum auswählen</span>
-                  <div
-                    id="dateRangeDisplay"
-                    class="ms-2 mt-0 fw-semibold"
-                  ></div>
-                </div>
-                <input
-                  type="text"
-                  id="dateRangePicker"
-                  style="position: absolute; opacity: 0; pointer-events: none"
-                />
+
+      <!-- Dashboard-Titel und Zeitraum -->
+      <div class="container-fluid px-4">
+        <div class="row align-items-center g-3 mb-2">
+          <!-- Titel -->
+          <div class="col-12 col-md">
+            <h1 class="mb-0 heading">
+              3CX Dashboard - Rufgruppe Dietmannsried
+            </h1>
+            <p class="mt-0 mb-0 text-muted subheading1">
+              Schnellübersicht für Mitarbeiter
+            </p>
+          </div>
+          <!-- Zeitraum Auswahl -->
+          <div class="col-12 col-md-auto">
+            <div
+              class="d-flex align-items-center gap-2 date-box"
+              id="dateRangeBox"
+              role="button"
+              tabindex="0"
+            >
+              <i class="ms-2 bi bi-calendar3 fs-3 text-black"></i>
+              <div>
+                <span class="date-label ms-2">Zeitraum auswählen</span>
+                <div id="dateRangeDisplay" class="ms-2 mt-0 fw-semibold"></div>
               </div>
+              <input
+                type="text"
+                id="dateRangePicker"
+                style="position: absolute; opacity: 0; pointer-events: none"
+              />
             </div>
           </div>
         </div>
@@ -165,12 +163,11 @@
       Übersicht der wichtigsten Anrufdaten
       ==================================== -->
 
-      <div class="container-fluid mb-3 px-4">
-        <div class="row gx-1">
-          <div class="col">
-            <div
-              class="d-flex align-items-left justify-content-top gap-2 smallbox"
-            >
+      <section class="container-fluid mb-3 px-4">
+        <div class="row g-1">
+          <!-- Gesamtanrufe -->
+          <div class="col-6 col-md-3 col-xl">
+            <div class="d-flex align-items-start gap-2 h-100 smallbox">
               <i class="ms-2 bi bi-telephone-fill fs-3 text-primary"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">Gesamtanrufe</span>
@@ -183,10 +180,10 @@
               </div>
             </div>
           </div>
-          <div class="col">
-            <div
-              class="d-flex align-items-left justify-content-top gap-2 smallbox"
-            >
+
+          <!-- Angenommene Anrufe -->
+          <div class="col-6 col-md-3 col-xl">
+            <div class="d-flex align-items-start gap-2 smallbox h-100">
               <i class="ms-2 bi bi-check-circle-fill fs-3 text-success"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">Angenommene Anrufe</span>
@@ -199,10 +196,10 @@
               </div>
             </div>
           </div>
-          <div class="col">
-            <div
-              class="d-flex align-items-left justify-content-top gap-2 smallbox"
-            >
+
+          <!-- Verpasste Anrufe -->
+          <div class="col-6 col-md-3 col-xl">
+            <div class="d-flex align-items-start gap-2 h-100 smallbox">
               <i class="ms-2 bi bi-telephone-x-fill fs-3 text-danger"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">Verpasste Anrufe</span>
@@ -215,10 +212,10 @@
               </div>
             </div>
           </div>
-          <div class="col">
-            <div
-              class="d-flex align-items-left justify-content-top gap-2 smallbox"
-            >
+
+          <!-- An Callcenter weitergeleitet -->
+          <div class="col-6 col-md-3 col-xl">
+            <div class="d-flex align-items-start gap-2 h-100 smallbox">
               <i class="ms-2 bi bi-arrow-right-circle-fill fs-3 text-info"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">An Callcenter weitergeleitet</span>
@@ -231,10 +228,10 @@
               </div>
             </div>
           </div>
-          <div class="col">
-            <div
-              class="d-flex align-items-left justify-content-top gap-2 smallbox"
-            >
+
+          <!-- Vor Annahme beendet -->
+          <div class="col-6 col-md-3 col-xl">
+            <div class="d-flex align-items-start gap-2 h-100 smallbox">
               <i class="ms-2 bi bi-clock-history fs-3 text-secondary"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">Vor Annahme beendet</span>
@@ -247,10 +244,10 @@
               </div>
             </div>
           </div>
-          <div class="col">
-            <div
-              class="d-flex align-items-left justify-content-top gap-2 smallbox"
-            >
+
+          <!-- Ausgehende Anrufe -->
+          <div class="col-6 col-md-3 col-xl">
+            <div class="d-flex align-items-start gap-2 h-100 smallbox">
               <i
                 class="ms-2 bi bi-telephone-outbound-fill fs-3 text-tertiary"
               ></i>
@@ -265,10 +262,10 @@
               </div>
             </div>
           </div>
-          <div class="col">
-            <div
-              class="d-flex align-items-left justify-content-top gap-2 smallbox"
-            >
+
+          <!-- Durchschnittliche Gesprächsdauer -->
+          <div class="col-6 col-md-3 col-xl">
+            <div class="d-flex align-items-start gap-2 h-100 smallbox">
               <i class="ms-2 bi bi-clock fs-3 text-black-50"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">durchschnittl. Gesprächdauer</span>
@@ -281,10 +278,10 @@
               </div>
             </div>
           </div>
-          <div class="col">
-            <div
-              class="d-flex align-items-left justify-content-top gap-2 smallbox"
-            >
+
+          <!-- Durchschnittliche Klingeldauer -->
+          <div class="col-6 col-md-3 col-xl">
+            <div class="d-flex align-items-start gap-2 h-100 smallbox">
               <i class="ms-2 bi bi-stopwatch fs-3 text-black"></i>
               <div class="d-flex flex-column">
                 <span class="ms-2 mt-2">durchschnittl. Klingeldauer</span>
@@ -298,29 +295,32 @@
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- ===================================
             DIAGRAMME - OBERER BEREICH
       ==================================== -->
-      <div class="container-fluid px-4">
-        <div class="row gx-4">
-          <div class="col-6">
-            <div class="d-flex align-items-left justify-content-top gap-2 box">
+      <section class="container-fluid px-4">
+        <div class="row g-3">
+          <!-- Gesamtanrufe im Zeitraum -->
+          <div class="col-12 col-xl-6">
+            <div class="d-flex align-items-start gap-2 h-100 box">
               <i class="ms-2 fs-3 text-info bi bi-graph-up-arrow"></i>
               <div class="ms-1 chart-container-monthly">
                 <h5 class="mt-2 mb-0 fs-5 fw-bold">
                   Gesamtanrufe im Monatsverlauf (Mo-So)
                 </h5>
                 <p class="text-muted subheading2">
-                  Bereinigte Anruf-Sessions pro Tag, Mai 2026
+                  Bereinigte Anruf-Sessions pro Tag, 2026
                 </p>
                 <canvas id="monthlyChart"></canvas>
               </div>
             </div>
           </div>
-          <div class="col-6">
-            <div class="d-flex align-items-left justify-content-top gap-2 box">
+
+          <!-- Nicht angenommene Anrufe -->
+          <div class="col-12 col-xl-6">
+            <div class="d-flex align-items-start gap-2 h-100 box">
               <i class="ms-2 fs-3 text-black-50 bi bi-pie-chart-fill"></i>
               <div class="d-flex flex-column ms-1 chart-container-missedCalls">
                 <h5 class="mt-2 mb-0 fs-5 fw-bold">
@@ -334,18 +334,20 @@
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- ===================================
             DIAGRAMME - UNTERER BEREICH
       ==================================== -->
-      <div class="container-fluid px-4 mt-3">
-        <div class="row gx-4">
-          <div class="col-6">
-            <div class="d-flex align-items-left justify-content-top gap-2 box">
+      <section class="container-fluid px-4 mt-3">
+        <div class="row g-3">
+          <!-- Angenommene Anrufe nach Uhrzeit -->
+          <div class="col-12 col-xl-6">
+            <div class="d-flex align-items-start gap-2 h-100 box">
               <i class="ms-2 fs-3 text-black bi bi-clock"></i>
+              <!-- Diagramm -->
               <div
-                class="col-8 d-flex flex-column ms-1 chart-container-answeredCalls"
+                class="flex-grow-1 d-flex flex-column ms-1 chart-container-answeredCalls"
               >
                 <h5 class="mt-2 mb-0 fs-5 fw-bold">
                   Angenommene Anrufe nach Uhrzeit
@@ -356,22 +358,26 @@
                 </p>
                 <canvas id="answeredCallsChart"></canvas>
               </div>
-              <div class="col-3 my-auto sidebox">
-                <p class="ms-2 my-3 info1">
+
+              <!-- Infobox -->
+              <div class="my-lg-auto sidebox">
+                <p class="mx-2 my-3 info1">
                   <span class="fw-bold">58,6%</span> der angenommenen Gespräche
                   liegen zwischen 09:00 und 11:59 Uhr.
                 </p>
               </div>
             </div>
           </div>
-          <div class="col-6">
-            <div class="d-flex align-items-left justify-content-top gap-2 box">
+
+          <!-- Anrufaufkommen nach Uhrzeit -->
+          <div class="col-12 col-xl-6">
+            <div class="d-flex align-items-start gap-2 h-100 box">
               <i class="ms-2 fs-3 text-black bi bi-bar-chart-line-fill"></i>
               <div
                 class="d-flex flex-column ms-1 chart-container-inboundOutboundCalls"
               >
                 <h5 class="mt-2 mb-0 fs-5 fw-bold">
-                  Anrufaufkommen, Nichtannahmequote & Outbound Calls nach
+                  Anrufaufkommen, Nichtannahmequote &amp; Outbound Calls nach
                   Uhrzeit
                 </h5>
                 <p class="text-muted subheading2">
@@ -383,7 +389,7 @@
             </div>
           </div>
         </div>
-      </div>
+      </section>
     </main>
 
     <!-- ============================
