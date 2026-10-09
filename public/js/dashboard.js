@@ -28,9 +28,13 @@ document.getElementById("dateRangeDisplay").textContent =
 // Flatpickr konfigurieren
 const dateRangePicker = flatpickr("#dateRangePicker", {
   mode: "range",
-  dateFormat: "Y-m-d",
-
+  locale: "de",
+  dateFormat: "d.m.Y",
   defaultDate: [defaultStart, defaultEnd],
+  
+  locale: {
+    firstDayOfWeek: 1,
+  },
 
   onChange: function (selectedDates) {
     if (selectedDates.length === 2) {
@@ -353,7 +357,6 @@ const missedCallsConfig = {
       legend: {
         display: true,
         position: "bottom",
-
       },
     },
   },
