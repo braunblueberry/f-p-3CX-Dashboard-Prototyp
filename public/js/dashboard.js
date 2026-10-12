@@ -31,7 +31,7 @@ const dateRangePicker = flatpickr("#dateRangePicker", {
   locale: "de",
   dateFormat: "d.m.Y",
   defaultDate: [defaultStart, defaultEnd],
-  
+
   locale: {
     firstDayOfWeek: 1,
   },
@@ -63,6 +63,7 @@ const dateRangePicker = flatpickr("#dateRangePicker", {
       // Diagramme
       loadDailyTotalCallsDietmannsried(apiStart, apiEnd);
       loadDailyMissedCallsDietmannsried(apiStart, apiEnd);
+      loadAnsweredCallsDietmannsried(apiStart, apiEnd);
     }
   },
 });
@@ -435,21 +436,15 @@ async function loadDailyMissedCallsDietmannsried(start, end) {
 // Diagramm 3: Angenommene Anrufe
 // ----------------------------------------------------
 
-const answeredCallsChart = document.getElementById("answeredCallsChart");
-const answeredCallsLabels = [];
+const answeredCallsChartCanvas = document.getElementById("answeredCallsChart");
 
-// Stunden von 07:00 bis 17:00 Uhr
-for (let hour = 7; hour <= 17; hour++) {
-  answeredCallsLabels.push(`${hour.toString().padStart(2, "0")} Uhr`);
-}
-
-// Daten des Balkendiagramms: Angenommene Anrufe pro Stunde (Beispieldaten)
+// Daten des Diagramms
 const answeredCallsData = {
-  labels: answeredCallsLabels,
+  labels: [],
   datasets: [
     {
       label: "Angenommene Anrufe",
-      data: [5, 14, 24, 32, 26, 15, 13, 5, 5, 0, 1],
+      data: [],
       backgroundColor: "lightblue",
       borderColor: "lightgreen",
       borderWidth: 1,
@@ -461,16 +456,18 @@ const answeredCallsData = {
 const answeredCallsConfig = {
   type: "bar",
   data: answeredCallsData,
+
   options: {
     responsive: true,
     maintainAspectRatio: false,
 
     scales: {
       y: {
-        min: 0,
-        max: 40,
+        beginAtZero: true,
+        //min: 0,
+        //max: 40,
         ticks: {
-          stepsize: 10,
+          //stepsize: 10,
         },
       },
     },
@@ -492,7 +489,64 @@ const answeredCallsConfig = {
 };
 
 // Diagramm erstellen
-new Chart(answeredCallsChart, answeredCallsConfig);
+const answeredCallsChart = new Chart(answeredCallsChartCanvas, answeredCallsConfig);
+
+// -----------------------------------------------
+// Ladefunktion - Angenommene Anrufe nach Uhrzeit
+// -----------------------------------------------
+
+async function loadAnsweredCallsDietmannsried(start, end) {
+  try {
+    const response = await fetch(
+      `/api/calls/dietmannsried/answered-calls?start=${start}&end=${end}`,
+    );
+
+    if (!response.ok) {
+      throw new Error("Fehler beim Laden der Diagrammdaten");
+    }
+
+    const data = await response.json();
+
+    // Vollständige Datumswerte speichern
+    const dates = data.map((row) => {
+      return row.date;
+    });
+
+    // Datum für die X-Achse formatieren
+    const labels = data.map((row) => {
+      const date = new Date(row.date);
+
+      const weekday = date.toLocaleDateString("de-DE", {
+        weekday: "short",
+      });
+
+      const dateFormatted = date.toLocaleDateString("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+      });
+
+      return `${weekday} ${dateFormatted}`;
+    });
+
+    // Anzahl der Anrufe in Zahlen umwandeln
+    const values = data.map((row) => {
+      return Number(row.total_calls);
+    });
+
+    // Datumswerte am Chart speichern
+    monthlyChart.dates = dates;
+
+    // Diagrammdaten aktualisieren
+    monthlyChart.data.labels = labels;
+    monthlyChart.data.datasets[0].data = values;
+
+    // Diagramm neu zeichnen
+    monthlyChart.update();
+  } catch (error) {
+    console.error("Fehler beim Laden der Diagrammdaten:", error);
+  }
+}
+
 
 // ----------------------------------------------------
 // Diagramm 4: Anrufaufkommen nach Uhrzeit

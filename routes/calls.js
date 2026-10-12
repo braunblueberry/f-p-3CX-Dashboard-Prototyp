@@ -391,5 +391,43 @@ module.exports = (pool) => {
     }
   });
 
+  // Angenommene Anrufe nach Uhrzeit
+
+    router.get("/dietmannsried/answered-calls", async (req, res) => {
+    try {
+      const { start, end } = req.query;
+
+      const result = await pool.query(
+        `
+      SELECT
+        days.date,
+        COUNT(DISTINCT c.call_id) AS answered_calls
+      FROM generate_series(
+        $1::hour,
+        $2::hour,
+        INTERVAL '1 day'
+      ) AS days(date)
+
+      LEFT JOIN call_reports c
+        ON c.call_time >= days.date
+        AND c.call_time < days.date + INTERVAL '1 day'
+        AND c.caller_to = 'Rufgruppe Dietmannsried (2400)'
+
+      GROUP BY days.date
+      ORDER BY days.date
+      `,
+        [start, end],
+      );
+
+      res.json(result.rows);
+    } catch (error) {
+      console.error("API-Fehler:", error);
+
+      res.status(500).json({
+        error: "Fehler beim Abrufen der täglichen Gesamtanrufe",
+      });
+    }
+  });
+
   return router;
 };
