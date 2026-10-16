@@ -323,111 +323,211 @@ module.exports = (pool) => {
   });
 
   // Nicht angenommene Anrufe pro Tag - Dietmannsried
-  router.get("/dietmannsried/missed-calls-detail", async (req, res) => {
-    try {
-      const { start, end } = req.query;
+router.get("/dietmannsried/missed-calls-detail", async (req, res) => {
+  try {
+    const { start, end } = req.query;
 
-      const result = await pool.query(
-        `
+    if (!start || !end) {
+      return res.status(400).json({
+        error: "Start- und Enddatum sind erforderlich",
+      });
+    }
+
+    const result = await pool.query(
+      `
+      WITH days AS (
+        SELECT generate_series(
+          $1::date,
+          $2::date,
+          INTERVAL '1 day'
+        )::date AS date
+      ),
+
+      -- Alle Anrufe der Rufgruppe im gewählten Zeitraum
+      rg_calls AS (
+        SELECT
+          call_time::date AS date,
+          call_id,
+
+          -- Prüfen, ob die Call-ID an der Rufgruppe
+          -- den Status Unanswered hatte
+          BOOL_OR(status = 'Unanswered') AS is_missed
+
+        FROM call_reports
+        WHERE call_time >= $1::date
+          AND call_time < $2::date + INTERVAL '1 day'
+          AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+
+        GROUP BY
+          call_time::date,
+          call_id
+      ),
+
+      -- Alle Weiterleitungen zum Callcenter
+      callcenter_calls AS (
+        SELECT DISTINCT
+          call_time::date AS date,
+          call_id
+
+        FROM call_reports
+        WHERE call_time >= $1::date
+          AND call_time < $2::date + INTERVAL '1 day'
+          AND caller_to = 'Callcenter Dietmannsried (5806)'
+      ),
+
+      -- Ergebnisse pro Tag zusammenfassen
+      daily_values AS (
+        SELECT
+          rg.date,
+
+          COUNT(*) AS total_calls,
+
+          COUNT(*) FILTER (
+            WHERE rg.is_missed
+          ) AS missed_calls,
+
+          COUNT(*) FILTER (
+            WHERE rg.is_missed
+              AND cc.call_id IS NOT NULL
+          ) AS forwarded_calls
+
+        FROM rg_calls rg
+
+        LEFT JOIN callcenter_calls cc
+          ON cc.call_id = rg.call_id
+          AND cc.date = rg.date
+
+        GROUP BY rg.date
+      )
+
+      -- Auch Tage ohne Anrufe zurückgeben
       SELECT
         days.date,
+        COALESCE(daily_values.total_calls, 0) AS total_calls,
+        COALESCE(daily_values.missed_calls, 0) AS missed_calls,
+        COALESCE(daily_values.forwarded_calls, 0) AS forwarded_calls
 
-        -- Gesamtanrufe
+      FROM days
 
-        (
-          SELECT COUNT(DISTINCT c.call_id)
-          FROM call_reports c
-          WHERE c.call_time >= days.date
-            AND c.call_time < days.date + INTERVAL '1 day'
-            AND c.caller_to = 'Rufgruppe Dietmannsried (2400)'
-        ) AS total_calls,
-        
-        -- Verpasste Anrufe
-        (
-          SELECT COUNT(DISTINCT c.call_id)
-          FROM call_reports c
-          WHERE c.call_time >= days.date
-            AND c.call_time < days.date + INTERVAL '1 day'
-            AND c.caller_to = 'Rufgruppe Dietmannsried (2400)'
-            AND c.status = 'Unanswered'
-        ) AS missed_calls,
-        
-        -- An Callcenter weitergeleitet
-        (
-          SELECT COUNT(DISTINCT c.call_id)
-          FROM call_reports c
-          WHERE c.call_time >= days.date
-            AND c.call_time < days.date + INTERVAL '1 day'
-            AND c.caller_to = 'Callcenter Dietmannsried (5806)'
-
-            AND c.call_id IN (
-              SELECT DISTINCT r.call_id
-              FROM call_reports r
-              WHERE r.call_time >= days.date
-                AND r.call_time < days.date + INTERVAL '1 day'
-                AND r.caller_to = 'Rufgruppe Dietmannsried (2400)'
-                AND r.status = 'Unanswered'
-            )
-        ) AS forwarded_calls
-
-      FROM generate_series(
-        $1::date,
-        $2::date,
-        INTERVAL '1 day'
-      ) AS days(date)
+      LEFT JOIN daily_values
+        ON daily_values.date = days.date
 
       ORDER BY days.date
       `,
-        [start, end],
-      );
+      [start, end],
+    );
 
-      res.json(result.rows);
-    } catch (error) {
-      console.error("API-Fehler:", error);
+    res.json(result.rows);
+  } catch (error) {
+    console.error(
+      "API-Fehler bei nicht angenommenen Anrufen pro Tag:",
+      error,
+    );
 
-      res.status(500).json ({
-        error: "Fehler beim Abrufen der täglichen Anrufe",
-      });
-    }
-  });
+    res.status(500).json({
+      error: "Fehler beim Abrufen der täglichen Anrufe",
+    });
+  }
+});
 
   // Angenommene Anrufe nach Uhrzeit
 
-    router.get("/dietmannsried/answered-calls", async (req, res) => {
-    try {
-      const { start, end } = req.query;
+  router.get("/dietmannsried/inbound-by-hour", async (req, res) => {
+  try {
+    const { start, end } = req.query;
 
-      const result = await pool.query(
-        `
-      SELECT
-        days.date,
-        COUNT(DISTINCT c.call_id) AS answered_calls
-      FROM generate_series(
-        $1::hour,
-        $2::hour,
-        INTERVAL '1 day'
-      ) AS days(date)
-
-      LEFT JOIN call_reports c
-        ON c.call_time >= days.date
-        AND c.call_time < days.date + INTERVAL '1 day'
-        AND c.caller_to = 'Rufgruppe Dietmannsried (2400)'
-
-      GROUP BY days.date
-      ORDER BY days.date
-      `,
-        [start, end],
-      );
-
-      res.json(result.rows);
-    } catch (error) {
-      console.error("API-Fehler:", error);
-
-      res.status(500).json({
-        error: "Fehler beim Abrufen der täglichen Gesamtanrufe",
+    if (!start || !end) {
+      return res.status(400).json({
+        error: "Start- und Enddatum sind erforderlich",
       });
     }
-  });
+
+    const result = await pool.query(
+      `
+      SELECT
+        hours.hour,
+        COUNT(DISTINCT c.call_id) AS total_calls
+      FROM generate_series(6, 17) AS hours(hour)
+
+      LEFT JOIN call_reports c
+        ON EXTRACT(HOUR FROM c.call_time) = hours.hour
+        AND c.call_time >= $1::date
+        AND c.call_time < $2::date + INTERVAL '1 day'
+        AND c.caller_to = 'Rufgruppe Dietmannsried (2400)'
+
+      GROUP BY hours.hour
+      ORDER BY hours.hour;
+      `,
+      [start, end],
+    );
+
+    res.json(result.rows);
+  } catch (error) {
+    console.error(
+      "API-Fehler beim Abrufen der Anrufe pro Stunde:",
+      error,
+    );
+
+    res.status(500).json({
+      error: "Fehler beim Abrufen der Anrufe pro Stunde",
+    });
+  }
+});
+
+// Anrufaufkommen, Nichtannahmequote & Outbound Calls nach Uhrzeit
+
+router.get("/dietmannsried/calls-by-hour", async (req, res) => {
+  try {
+    const { start, end } = req.query;
+
+    const result = await pool.query(
+      `
+      WITH hours AS (
+        SELECT generate_series(6,17) AS hour
+      )
+
+      SELECT
+        h.hour,
+
+        COUNT(DISTINCT CASE
+          WHEN c.caller_to = 'Rufgruppe Dietmannsried (2400)'
+          THEN c.call_id
+        END) AS total_calls,
+
+        COUNT(DISTINCT CASE
+          WHEN c.caller_to = 'DI, Anmeldung 1 (2410)'
+           AND c.status = 'Answered'
+          THEN c.call_id
+        END) AS answered_calls,
+
+        COUNT(DISTINCT CASE
+          WHEN c.direction = 'Outbound'
+           AND c.caller_from = 'DI, Anmeldung 1 (2410)'
+          THEN c.call_id
+        END) AS outbound_calls
+
+      FROM hours h
+
+      LEFT JOIN call_reports c
+        ON EXTRACT(HOUR FROM c.call_time) = h.hour
+       AND c.call_time >= $1::date
+       AND c.call_time < ($2::date + INTERVAL '1 day')
+
+      GROUP BY h.hour
+      ORDER BY h.hour
+      `,
+      [start, end],
+    );
+
+    res.json(result.rows);
+  } catch (error) {
+    console.error("API-Fehler:", error);
+
+    res.status(500).json({
+      error: "Fehler beim Abrufen der Stundenwerte",
+    });
+  }
+});
 
   return router;
 };

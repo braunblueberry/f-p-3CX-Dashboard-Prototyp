@@ -32,10 +32,6 @@ const dateRangePicker = flatpickr("#dateRangePicker", {
   dateFormat: "d.m.Y",
   defaultDate: [defaultStart, defaultEnd],
 
-  locale: {
-    firstDayOfWeek: 1,
-  },
-
   onChange: function (selectedDates) {
     if (selectedDates.length === 2) {
       const startDate = selectedDates[0];
@@ -63,7 +59,8 @@ const dateRangePicker = flatpickr("#dateRangePicker", {
       // Diagramme
       loadDailyTotalCallsDietmannsried(apiStart, apiEnd);
       loadDailyMissedCallsDietmannsried(apiStart, apiEnd);
-      loadAnsweredCallsDietmannsried(apiStart, apiEnd);
+      loadInboundCallsByHourDietmannsried(apiStart, apiEnd);
+      loadCallsByHourDietmannsried(apiStart, apiEnd);
     }
   },
 });
@@ -250,6 +247,8 @@ async function loadDailyTotalCallsDietmannsried(start, end) {
 
     const data = await response.json();
 
+    console.log("Gesamtanrufe im Monatsverlauf:", data);
+
     // Vollständige Datumswerte speichern
     const dates = data.map((row) => {
       return row.date;
@@ -381,6 +380,8 @@ async function loadDailyMissedCallsDietmannsried(start, end) {
 
     const data = await response.json();
 
+    console.log("Nicht angenommene Anrufe im Detail:", data);
+
     // Vollständige Datumswerte speichern
     const dates = data.map((row) => {
       return row.date;
@@ -433,7 +434,7 @@ async function loadDailyMissedCallsDietmannsried(start, end) {
 }
 
 // ----------------------------------------------------
-// Diagramm 3: Angenommene Anrufe
+// Diagramm 3: Eingehende Anrufe nach Uhrzeit
 // ----------------------------------------------------
 
 const answeredCallsChartCanvas = document.getElementById("answeredCallsChart");
@@ -443,7 +444,7 @@ const answeredCallsData = {
   labels: [],
   datasets: [
     {
-      label: "Angenommene Anrufe",
+      label: "Eingehende Anrufe",
       data: [],
       backgroundColor: "lightblue",
       borderColor: "lightgreen",
@@ -464,10 +465,9 @@ const answeredCallsConfig = {
     scales: {
       y: {
         beginAtZero: true,
-        //min: 0,
-        //max: 40,
+
         ticks: {
-          //stepsize: 10,
+          precision: 0,
         },
       },
     },
@@ -477,10 +477,12 @@ const answeredCallsConfig = {
         anchor: "end",
         align: "top",
         offset: 0,
+
         font: {
           size: 11,
         },
       },
+
       legend: {
         display: false,
       },
@@ -489,87 +491,70 @@ const answeredCallsConfig = {
 };
 
 // Diagramm erstellen
-const answeredCallsChart = new Chart(answeredCallsChartCanvas, answeredCallsConfig);
+const answeredCallsChart = new Chart(
+  answeredCallsChartCanvas,
+  answeredCallsConfig,
+);
 
 // -----------------------------------------------
-// Ladefunktion - Angenommene Anrufe nach Uhrzeit
+// Ladefunktion - Eingehende Anrufe nach Uhrzeit
 // -----------------------------------------------
 
-async function loadAnsweredCallsDietmannsried(start, end) {
+async function loadInboundCallsByHourDietmannsried(start, end) {
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/answered-calls?start=${start}&end=${end}`,
+      `/api/calls/dietmannsried/inbound-by-hour?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
     );
 
     if (!response.ok) {
-      throw new Error("Fehler beim Laden der Diagrammdaten");
+      const errorText = await response.text();
+
+      throw new Error(`HTTP ${response.status}: ${errorText}`);
     }
 
     const data = await response.json();
 
-    // Vollständige Datumswerte speichern
-    const dates = data.map((row) => {
-      return row.date;
-    });
+    console.log("Angenommene Anrufe nach Uhrzeit:", data);
 
-    // Datum für die X-Achse formatieren
     const labels = data.map((row) => {
-      const date = new Date(row.date);
+      const hour = Number(row.hour);
+      const nextHour = hour + 1;
 
-      const weekday = date.toLocaleDateString("de-DE", {
-        weekday: "short",
-      });
-
-      const dateFormatted = date.toLocaleDateString("de-DE", {
-        day: "2-digit",
-        month: "2-digit",
-      });
-
-      return `${weekday} ${dateFormatted}`;
+      return (
+        `${String(hour).padStart(2, "0")}:00–` +
+        `${String(nextHour).padStart(2, "0")}:00`
+      );
     });
 
-    // Anzahl der Anrufe in Zahlen umwandeln
     const values = data.map((row) => {
       return Number(row.total_calls);
     });
 
-    // Datumswerte am Chart speichern
-    monthlyChart.dates = dates;
+    answeredCallsChart.data.labels = labels;
+    answeredCallsChart.data.datasets[0].data = values;
 
-    // Diagrammdaten aktualisieren
-    monthlyChart.data.labels = labels;
-    monthlyChart.data.datasets[0].data = values;
-
-    // Diagramm neu zeichnen
-    monthlyChart.update();
+    answeredCallsChart.update();
   } catch (error) {
-    console.error("Fehler beim Laden der Diagrammdaten:", error);
+    console.error("Fehler beim Laden der Anrufe nach Uhrzeit:", error);
   }
 }
 
-
 // ----------------------------------------------------
 // Diagramm 4: Anrufaufkommen nach Uhrzeit
-// Inbound, Outbound und Angenommene Anrufe pro Stunde
+// Inbound, Outbound und angenommene Anrufe pro Stunde
 // ----------------------------------------------------
 
-const inboundOutboundCallsChart = document.getElementById(
-  "inboundOutboundCallsChart",
-);
-const inboundOutboundCallsLabels = [];
+const inboundOutboundCallsChartCanvas =
+  document.getElementById("inboundOutboundCallsChart");
 
-// Stunden von 07:00 bis 17:00 Uhr
-for (let hour = 7; hour <= 17; hour++) {
-  inboundOutboundCallsLabels.push(`${hour.toString().padStart(2, "0")} Uhr`);
-}
-
-// Daten des Balkendiagramms: Inbound, Outbound und Angenommene Anrufe pro Stunde (Beispieldaten)
+// Daten des Diagramms
 const inboundOutboundCallsData = {
-  labels: inboundOutboundCallsLabels,
+  labels: [],
+
   datasets: [
     {
       label: "Gesamtanrufe",
-      data: [15, 42, 76, 98, 83, 48, 42, 15, 15, 0, 12],
+      data: [],
       backgroundColor: "lightblue",
       borderColor: "lightblue",
       borderWidth: 1,
@@ -577,7 +562,7 @@ const inboundOutboundCallsData = {
 
     {
       label: "Angenommene Anrufe",
-      data: [5, 14, 24, 32, 26, 15, 13, 5, 5, 0, 1],
+      data: [],
       backgroundColor: "green",
       borderColor: "green",
       borderWidth: 1,
@@ -585,7 +570,7 @@ const inboundOutboundCallsData = {
 
     {
       label: "Outbound Calls",
-      data: [9, 28, 50, 36, 34, 33, 23, 14, 28, 0, 12],
+      data: [],
       backgroundColor: "purple",
       borderColor: "purple",
       borderWidth: 1,
@@ -604,10 +589,10 @@ const inboundOutboundCallsConfig = {
 
     scales: {
       y: {
-        min: 0,
-        max: 120,
+        beginAtZero: true,
+
         ticks: {
-          stepSize: 20,
+          precision: 0,
         },
       },
     },
@@ -617,10 +602,12 @@ const inboundOutboundCallsConfig = {
         anchor: "end",
         align: "top",
         offset: 0,
+
         font: {
           size: 11,
         },
       },
+
       legend: {
         display: true,
         position: "bottom",
@@ -629,8 +616,53 @@ const inboundOutboundCallsConfig = {
   },
 };
 
+// -------------------------------------------------------------------------------
+// Ladefunktion - Anrufaufkommen, Nichtannahmequote & Outbound Calls nach Uhrzeit
+// -------------------------------------------------------------------------------
+
+async function loadCallsByHourDietmannsried(start, end) {
+  try {
+    const response = await fetch(
+      `/api/calls/dietmannsried/calls-by-hour?start=${start}&end=${end}`,
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP Fehler: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    const labels = data.map((row) => {
+      const hour = Number(row.hour);
+
+      return `${hour.toString().padStart(2, "0")} Uhr`;
+    });
+
+    const totalCalls = data.map((row) => Number(row.total_calls));
+
+    const answeredCalls = data.map((row) => Number(row.answered_calls));
+
+    const outboundCalls = data.map((row) => Number(row.outbound_calls));
+
+    inboundOutboundCallsChartInstance.data.labels = labels;
+
+    inboundOutboundCallsChartInstance.data.datasets[0].data = totalCalls;
+
+    inboundOutboundCallsChartInstance.data.datasets[1].data = answeredCalls;
+
+    inboundOutboundCallsChartInstance.data.datasets[2].data = outboundCalls;
+
+    inboundOutboundCallsChartInstance.update();
+  } catch (error) {
+    console.error("Fehler beim Laden der Stundenwerte:", error);
+  }
+}
+
 // Diagramm erstellen
-new Chart(inboundOutboundCallsChart, inboundOutboundCallsConfig);
+const inboundOutboundCallsChartInstance = new Chart(
+  inboundOutboundCallsChart,
+  inboundOutboundCallsConfig,
+);
 
 // =====================================================
 // KPI-ANIMATION
@@ -888,3 +920,5 @@ loadAverageRingTimeDietmannsried(defaultStart, defaultEnd);
 // Diagramme
 loadDailyTotalCallsDietmannsried(defaultStart, defaultEnd);
 loadDailyMissedCallsDietmannsried(defaultStart, defaultEnd);
+loadInboundCallsByHourDietmannsried(defaultStart, defaultEnd);
+loadCallsByHourDietmannsried(defaultStart, defaultEnd);
