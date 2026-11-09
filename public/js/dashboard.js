@@ -4,6 +4,25 @@
 // =====================================================
 const defaultStart = "2026-01-01";
 const defaultEnd = "2026-01-31";
+const locations = {
+  augsburg: "Augsburg",
+  "bad-groenenbach": "Bad Grönenbach",
+  dietmannsried: "Dietmannsried",
+  "reha-30": "Reha-30",
+  vertrieb: "Vertrieb",
+
+};
+let selectedLocation = "vertrieb";
+let selectedStart = defaultStart;
+let selectedEnd = defaultEnd;
+
+function isCurrentDashboardRequest(location, start, end) {
+  return (
+    location === selectedLocation &&
+    start === selectedStart &&
+    end === selectedEnd
+  );
+}
 
 // Datum für API formatieren: YYYY-MM-DD
 function formatDateForApi(date) {
@@ -47,20 +66,9 @@ const dateRangePicker = flatpickr("#dateRangePicker", {
       const apiStart = formatDateForApi(startDate);
       const apiEnd = formatDateForApi(endDate);
 
-      // API-Daten für den Zeitraum neu laden
-      loadTotalCallsDietmannsried(apiStart, apiEnd);
-      loadAnsweredCallsDietmannsried(apiStart, apiEnd);
-      loadMissedCallsDietmannsried(apiStart, apiEnd);
-      loadForwardedCallcenterDietmannsried(apiStart, apiEnd);
-      loadEndedBeforeAnswerDietmannsried(apiStart, apiEnd);
-      loadOutboundCallsDietmannsried(apiStart, apiEnd);
-      loadAverageTalkTimeDietmannsried(apiStart, apiEnd);
-      loadAverageRingTimeDietmannsried(apiStart, apiEnd);
-      // Diagramme
-      loadDailyTotalCallsDietmannsried(apiStart, apiEnd);
-      loadDailyMissedCallsDietmannsried(apiStart, apiEnd);
-      loadInboundCallsByHourDietmannsried(apiStart, apiEnd);
-      loadCallsByHourDietmannsried(apiStart, apiEnd);
+      selectedStart = apiStart;
+      selectedEnd = apiEnd;
+      loadDashboard(selectedLocation, selectedStart, selectedEnd);
     }
   },
 });
@@ -68,6 +76,34 @@ const dateRangePicker = flatpickr("#dateRangePicker", {
 // Datepicker beim Klick auf Zeitraum-Box öffnen
 document.getElementById("dateRangeBox").addEventListener("click", () => {
   dateRangePicker.open();
+});
+
+document.querySelectorAll("[data-location]").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    selectedLocation = link.dataset.location;
+
+    document.querySelectorAll("[data-location]").forEach((locationLink) => {
+      const isActive = locationLink.dataset.location === selectedLocation;
+      locationLink.classList.toggle("active", isActive);
+
+      if (isActive) {
+        locationLink.setAttribute("aria-current", "page");
+      } else {
+        locationLink.removeAttribute("aria-current");
+      }
+    });
+
+    const locationName = locations[selectedLocation];
+    document.getElementById("dashboardTitle").textContent =
+      `3CX Dashboard - ${locationName}`;
+    document.title = `3CX Dashboard - ${locationName}`;
+
+    loadDashboard(selectedLocation, selectedStart, selectedEnd);
+    bootstrap.Offcanvas.getOrCreateInstance(
+      document.getElementById("offcanvasNavbar"),
+    ).hide();
+  });
 });
 
 // =====================================================
@@ -233,12 +269,12 @@ const monthlyConfig = {
 const monthlyChart = new Chart(monthlyChartCanvas, monthlyConfig);
 
 // ----------------------------------------------
-// Ladefunktion - Tägliche Gesamtanrufe Dietmannsried
+// Ladefunktion - Tägliche Gesamtanrufe
 // ----------------------------------------------
-async function loadDailyTotalCallsDietmannsried(start, end) {
+async function loadDailyTotalCalls(location, start, end) {
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/daily-total?start=${start}&end=${end}`,
+      `/api/calls/${location}/daily-total?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
     );
 
     if (!response.ok) {
@@ -246,6 +282,8 @@ async function loadDailyTotalCallsDietmannsried(start, end) {
     }
 
     const data = await response.json();
+
+    if (!isCurrentDashboardRequest(location, start, end)) return;
 
     console.log("Gesamtanrufe im Monatsverlauf:", data);
 
@@ -366,12 +404,12 @@ const missedCallsConfig = {
 const missedCallsChart = new Chart(missedCallsChartCanvas, missedCallsConfig);
 
 // --------------------------------------------------------------
-// Ladefunktion - Nicht angenommene Anrufe pro Tag Dietmannsried
+// Ladefunktion - Nicht angenommene Anrufe pro Tag
 // --------------------------------------------------------------
-async function loadDailyMissedCallsDietmannsried(start, end) {
+async function loadDailyMissedCalls(location, start, end) {
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/missed-calls-detail?start=${start}&end=${end}`,
+      `/api/calls/${location}/missed-calls-detail?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
     );
 
     if (!response.ok) {
@@ -379,6 +417,8 @@ async function loadDailyMissedCallsDietmannsried(start, end) {
     }
 
     const data = await response.json();
+
+    if (!isCurrentDashboardRequest(location, start, end)) return;
 
     console.log("Nicht angenommene Anrufe im Detail:", data);
 
@@ -500,10 +540,10 @@ const answeredCallsChart = new Chart(
 // Ladefunktion - Eingehende Anrufe nach Uhrzeit
 // -----------------------------------------------
 
-async function loadInboundCallsByHourDietmannsried(start, end) {
+async function loadInboundCallsByHour(location, start, end) {
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/inbound-by-hour?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
+      `/api/calls/${location}/inbound-by-hour?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
     );
 
     if (!response.ok) {
@@ -513,6 +553,8 @@ async function loadInboundCallsByHourDietmannsried(start, end) {
     }
 
     const data = await response.json();
+
+    if (!isCurrentDashboardRequest(location, start, end)) return;
 
     console.log("Angenommene Anrufe nach Uhrzeit:", data);
 
@@ -620,10 +662,10 @@ const inboundOutboundCallsConfig = {
 // Ladefunktion - Anrufaufkommen, Nichtannahmequote & Outbound Calls nach Uhrzeit
 // -------------------------------------------------------------------------------
 
-async function loadCallsByHourDietmannsried(start, end) {
+async function loadCallsByHour(location, start, end) {
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/calls-by-hour?start=${start}&end=${end}`,
+      `/api/calls/${location}/calls-by-hour?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
     );
 
     if (!response.ok) {
@@ -631,6 +673,8 @@ async function loadCallsByHourDietmannsried(start, end) {
     }
 
     const data = await response.json();
+
+    if (!isCurrentDashboardRequest(location, start, end)) return;
 
     const labels = data.map((row) => {
       const hour = Number(row.hour);
@@ -660,7 +704,7 @@ async function loadCallsByHourDietmannsried(start, end) {
 
 // Diagramm erstellen
 const inboundOutboundCallsChartInstance = new Chart(
-  inboundOutboundCallsChart,
+  inboundOutboundCallsChartCanvas,
   inboundOutboundCallsConfig,
 );
 
@@ -699,14 +743,14 @@ function updateKpi(elementId, value) {
 // =====================================================
 
 // Gesamtanrufe
-async function loadTotalCallsDietmannsried(start, end) {
+async function loadTotalCalls(location, start, end) {
   const elementId = "totalCallsDietmannsried";
 
   startKpiLoading(elementId);
 
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/monthlytotal?start=${start}&end=${end}`,
+      `/api/calls/${location}/monthlytotal?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
     );
 
     if (!response.ok) {
@@ -714,6 +758,8 @@ async function loadTotalCallsDietmannsried(start, end) {
     }
 
     const data = await response.json();
+
+    if (!isCurrentDashboardRequest(location, start, end)) return;
 
     console.log("Gesamtanrufe:", data);
 
@@ -726,13 +772,13 @@ async function loadTotalCallsDietmannsried(start, end) {
 }
 
 // Angenommene Anrufe
-async function loadAnsweredCallsDietmannsried(start, end) {
+async function loadAnsweredCalls(location, start, end) {
   const elementId = "answeredCallsDietmannsried";
 
   startKpiLoading(elementId);
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/answered?start=${start}&end=${end}`,
+      `/api/calls/${location}/answered?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
     );
 
     if (!response.ok) {
@@ -740,6 +786,8 @@ async function loadAnsweredCallsDietmannsried(start, end) {
     }
 
     const data = await response.json();
+
+    if (!isCurrentDashboardRequest(location, start, end)) return;
 
     console.log("Angenommene Anrufe:", data);
 
@@ -752,12 +800,12 @@ async function loadAnsweredCallsDietmannsried(start, end) {
 }
 
 // Verpasste Anrufe
-async function loadMissedCallsDietmannsried(start, end) {
+async function loadMissedCalls(location, start, end) {
   const elementId = "missedCallsDietmannsried";
   startKpiLoading(elementId);
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/missed?start=${start}&end=${end}`,
+      `/api/calls/${location}/missed?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
     );
 
     if (!response.ok) {
@@ -765,6 +813,8 @@ async function loadMissedCallsDietmannsried(start, end) {
     }
 
     const data = await response.json();
+
+    if (!isCurrentDashboardRequest(location, start, end)) return;
 
     console.log("Verpasste Anrufe:", data);
 
@@ -776,12 +826,12 @@ async function loadMissedCallsDietmannsried(start, end) {
 }
 
 // An Callcenter weitergeleitete Anrufe
-async function loadForwardedCallcenterDietmannsried(start, end) {
+async function loadForwardedCallcenter(location, start, end) {
   const elementId = "forwardedCallcenterDietmannsried";
   startKpiLoading(elementId);
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/forwarded-callcenter?start=${start}&end=${end}`,
+      `/api/calls/${location}/forwarded-callcenter?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
     );
 
     if (!response.ok) {
@@ -789,6 +839,8 @@ async function loadForwardedCallcenterDietmannsried(start, end) {
     }
 
     const data = await response.json();
+
+    if (!isCurrentDashboardRequest(location, start, end)) return;
 
     console.log("An Callcenter weitergeleitete Anrufe:", data);
 
@@ -803,12 +855,12 @@ async function loadForwardedCallcenterDietmannsried(start, end) {
 }
 
 // Vor Annahme beendet
-async function loadEndedBeforeAnswerDietmannsried(start, end) {
+async function loadEndedBeforeAnswer(location, start, end) {
   const elementId = "endedBeforeAnswerDietmannsried";
   startKpiLoading(elementId);
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/ended-before-answer?start=${start}&end=${end}`,
+      `/api/calls/${location}/ended-before-answer?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
     );
 
     if (!response.ok) {
@@ -816,6 +868,8 @@ async function loadEndedBeforeAnswerDietmannsried(start, end) {
     }
 
     const data = await response.json();
+
+    if (!isCurrentDashboardRequest(location, start, end)) return;
 
     console.log("Vor Annahme beendet:", data);
 
@@ -827,12 +881,12 @@ async function loadEndedBeforeAnswerDietmannsried(start, end) {
 }
 
 // Ausgehende Anrufe
-async function loadOutboundCallsDietmannsried(start, end) {
+async function loadOutboundCalls(location, start, end) {
   const elementId = "outboundCallsDietmannsried";
   startKpiLoading(elementId);
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/outbound?start=${start}&end=${end}`,
+      `/api/calls/${location}/outbound?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
     );
 
     if (!response.ok) {
@@ -840,6 +894,8 @@ async function loadOutboundCallsDietmannsried(start, end) {
     }
 
     const data = await response.json();
+
+    if (!isCurrentDashboardRequest(location, start, end)) return;
 
     console.log("Ausgehende Anrufe:", data);
 
@@ -851,12 +907,12 @@ async function loadOutboundCallsDietmannsried(start, end) {
 }
 
 // durchschnittliche Gesprächsdauer
-async function loadAverageTalkTimeDietmannsried(start, end) {
+async function loadAverageTalkTime(location, start, end) {
   const elementId = "averageTalkTimeDietmannsried";
   startKpiLoading(elementId);
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/average-talk-time?start=${start}&end=${end}`,
+      `/api/calls/${location}/average-talk-time?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
     );
 
     if (!response.ok) {
@@ -864,6 +920,8 @@ async function loadAverageTalkTimeDietmannsried(start, end) {
     }
 
     const data = await response.json();
+
+    if (!isCurrentDashboardRequest(location, start, end)) return;
 
     console.log("Durchschnittliche Gesprächsdauer:", data);
 
@@ -878,12 +936,12 @@ async function loadAverageTalkTimeDietmannsried(start, end) {
 }
 
 // durchschnittliche Klingeldauer
-async function loadAverageRingTimeDietmannsried(start, end) {
+async function loadAverageRingTime(location, start, end) {
   const elementId = "averageRingTimeDietmannsried";
   startKpiLoading(elementId);
   try {
     const response = await fetch(
-      `/api/calls/dietmannsried/average-ring-time?start=${start}&end=${end}`,
+      `/api/calls/${location}/average-ring-time?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
     );
 
     if (!response.ok) {
@@ -891,6 +949,8 @@ async function loadAverageRingTimeDietmannsried(start, end) {
     }
 
     const data = await response.json();
+
+    if (!isCurrentDashboardRequest(location, start, end)) return;
 
     console.log("Durchschnittliche Klingeldauer:", data);
 
@@ -906,19 +966,22 @@ async function loadAverageRingTimeDietmannsried(start, end) {
 
 // =====================================================
 // DASHBOARD INITIALISIERUNG
-// API-Daten für den Standardzeitraum abrufen
+// API-Daten für den ausgewählten Standort und Zeitraum abrufen
 // =====================================================
 
-loadTotalCallsDietmannsried(defaultStart, defaultEnd);
-loadAnsweredCallsDietmannsried(defaultStart, defaultEnd);
-loadMissedCallsDietmannsried(defaultStart, defaultEnd);
-loadForwardedCallcenterDietmannsried(defaultStart, defaultEnd);
-loadEndedBeforeAnswerDietmannsried(defaultStart, defaultEnd);
-loadOutboundCallsDietmannsried(defaultStart, defaultEnd);
-loadAverageTalkTimeDietmannsried(defaultStart, defaultEnd);
-loadAverageRingTimeDietmannsried(defaultStart, defaultEnd);
-// Diagramme
-loadDailyTotalCallsDietmannsried(defaultStart, defaultEnd);
-loadDailyMissedCallsDietmannsried(defaultStart, defaultEnd);
-loadInboundCallsByHourDietmannsried(defaultStart, defaultEnd);
-loadCallsByHourDietmannsried(defaultStart, defaultEnd);
+function loadDashboard(location, start, end) {
+  loadTotalCalls(location, start, end);
+  loadAnsweredCalls(location, start, end);
+  loadMissedCalls(location, start, end);
+  loadForwardedCallcenter(location, start, end);
+  loadEndedBeforeAnswer(location, start, end);
+  loadOutboundCalls(location, start, end);
+  loadAverageTalkTime(location, start, end);
+  loadAverageRingTime(location, start, end);
+  loadDailyTotalCalls(location, start, end);
+  loadDailyMissedCalls(location, start, end);
+  loadInboundCallsByHour(location, start, end);
+  loadCallsByHour(location, start, end);
+}
+
+loadDashboard(selectedLocation, selectedStart, selectedEnd);

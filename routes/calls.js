@@ -3,8 +3,47 @@ const express = require("express");
 module.exports = (pool) => {
   const router = express.Router();
 
-  // Gesamtanrufe - Dietmannsried
-  router.get("/dietmannsried/monthlytotal", async (req, res) => {
+  const locations = {
+    augsburg: {
+      ringGroup: "Rufgruppe Augsburg (2600)",
+      extensions: ["AUG, Anmeldung 1 (2610)", "AUG, Anmeldung 2 (2611)"],
+    },
+    "bad-groenenbach": {
+      ringGroup: "Rufgruppe Bad Grönenbach (2000)",
+      extensions: ["BG, Anmeldung 1 (2010)", "BG, Anmeldung 2 (2011)"],
+    },
+    dietmannsried: {
+      ringGroup: "Rufgruppe Dietmannsried (2400)",
+      extensions: ["DI, Anmeldung 2 (2411)", "DI, Anmeldung 1 (2410)"],
+    },
+    "reha-30": {
+      ringGroup: "Reha-30 (Ziffer 3) (1030)",
+      extensions: ["Reha, Anmeldung 1 (1034)", "Reha Anmeldung 2 (1035)"],
+    },
+    vertrieb: {
+      ringGroup: "Rufgruppe Vertrieb (1139)",
+      extensions: ["Hartmann, Markus (1137)", "Schnitzler, Martin (1138)", "Fritsch, Manuela (1136)", "Dorn, Michael (1135)"],
+    },
+  };
+  const callcenterExtensions = [
+    "Agent 1, Callcenter (5101)",
+    "Agent 2, Callcenter (5102)",
+    "Agent 3, Callcenter (5103)",
+  ];
+
+  router.param("location", (req, res, next, location) => {
+    const config = locations[location];
+
+    if (!config) {
+      return res.status(404).json({ error: "Unbekannter Standort" });
+    }
+
+    req.dashboardLocation = config;
+    next();
+  });
+
+  // Gesamtanrufe
+  router.get("/:location/monthlytotal", async (req, res) => {
     try {
       const { start, end } = req.query;
 
@@ -14,9 +53,9 @@ module.exports = (pool) => {
       FROM call_reports
       WHERE call_time >= $1::date
         AND call_time < ($2::date + INTERVAL '1 day')
-        AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+        AND caller_to = $3
       `,
-        [start, end],
+        [start, end, req.dashboardLocation.ringGroup],
       );
 
       res.json(result.rows[0]);
@@ -29,8 +68,8 @@ module.exports = (pool) => {
     }
   });
 
-  // Angenommene Anrufe - Dietmannsried
-  router.get("/dietmannsried/answered", async (req, res) => {
+  // Angenommene Anrufe
+  router.get("/:location/answered", async (req, res) => {
     try {
       const { start, end } = req.query;
 
@@ -41,16 +80,16 @@ module.exports = (pool) => {
             WHERE c.call_time >= $1::date
                 AND c.call_time < ($2::date + INTERVAL '1 day')
                 AND c.status = 'Answered'
-                AND c.caller_to = 'DI, Anmeldung 1 (2410)'
+                AND c.caller_to = ANY($3::text[])
                 AND c.call_id IN (
                     SELECT DISTINCT call_id
                     FROM call_reports
                     WHERE call_time >= $1::date
                         AND call_time < ($2::date + INTERVAL '1 day')
-                        AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+                        AND caller_to = $4
                     )
                 `,
-        [start, end],
+        [start, end, req.dashboardLocation.extensions, req.dashboardLocation.ringGroup],
       );
 
       res.json(result.rows[0]);
@@ -63,8 +102,8 @@ module.exports = (pool) => {
     }
   });
 
-  // Verpasste Anrufe - Dietmannsried
-  router.get("/dietmannsried/missed", async (req, res) => {
+  // Verpasste Anrufe
+  router.get("/:location/missed", async (req, res) => {
     try {
       const { start, end } = req.query;
 
@@ -74,10 +113,10 @@ module.exports = (pool) => {
       FROM call_reports
       WHERE call_time >= $1::date
         AND call_time < ($2::date + INTERVAL '1 day')
-        AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+        AND caller_to = $3
         AND status = 'Unanswered'
     `,
-        [start, end],
+        [start, end, req.dashboardLocation.ringGroup],
       );
 
       res.json(result.rows[0]);
@@ -90,8 +129,8 @@ module.exports = (pool) => {
     }
   });
 
-  // An Callcenter Weitergeleitet - Dietmannsried
-  router.get("/dietmannsried/forwarded-callcenter", async (req, res) => {
+  // An Callcenter weitergeleitet
+  router.get("/:location/forwarded-callcenter", async (req, res) => {
     try {
       const { start, end } = req.query;
 
@@ -101,17 +140,17 @@ module.exports = (pool) => {
         FROM call_reports c
         WHERE c.call_time >= $1::date
           AND c.call_time < ($2::date + INTERVAL '1 day')
-          AND c.caller_to = 'Callcenter Dietmannsried (5806)'
+          AND c.caller_to ILIKE 'Callcenter%'
           AND c.call_id IN (
         SELECT DISTINCT call_id
         FROM call_reports
         WHERE call_time >= $1::date
           AND call_time < ($2::date + INTERVAL '1 day')
-          AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+          AND caller_to = $3
           AND status = 'Unanswered'
       )
   `,
-        [start, end],
+        [start, end, req.dashboardLocation.ringGroup],
       );
 
       res.json(result.rows[0]);
@@ -124,8 +163,8 @@ module.exports = (pool) => {
     }
   });
 
-  // Vor Annahme beendet - Dietmannsried
-  router.get("/dietmannsried/ended-before-answer", async (req, res) => {
+  // Vor Annahme beendet
+  router.get("/:location/ended-before-answer", async (req, res) => {
     try {
       const { start, end } = req.query;
 
@@ -141,7 +180,7 @@ module.exports = (pool) => {
           FROM call_reports
           WHERE call_time >= $1::date
             AND call_time < ($2::date + INTERVAL '1 day')
-            AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+            AND caller_to = $3
         )
 
         AND (
@@ -155,15 +194,15 @@ module.exports = (pool) => {
           WHERE call_time >= $1::date
             AND call_time < ($2::date + INTERVAL '1 day')
             AND status = 'Answered'
-            AND caller_to IN (
-              'DI, Anmeldung 1 (2410)',
-              'Agent 1, Callcenter (5101)',
-              'Agent 2, Callcenter (5102)',
-              'Agent 3, Callcenter (5103)'
-            )
+            AND caller_to = ANY($4::text[])
         )
     `,
-        [start, end],
+        [
+          start,
+          end,
+          req.dashboardLocation.ringGroup,
+          [...req.dashboardLocation.extensions, ...callcenterExtensions],
+        ],
       );
 
       res.json(result.rows[0]);
@@ -176,8 +215,8 @@ module.exports = (pool) => {
     }
   });
 
-  // Ausgehende Anrufe - Dietmannsried
-  router.get("/dietmannsried/outbound", async (req, res) => {
+  // Ausgehende Anrufe
+  router.get("/:location/outbound", async (req, res) => {
     try {
       const { start, end } = req.query;
 
@@ -188,9 +227,9 @@ module.exports = (pool) => {
       WHERE call_time >= $1::date
         AND call_time < ($2::date + INTERVAL '1 day')
         AND direction = 'Outbound'
-        AND caller_from = 'DI, Anmeldung 1 (2410)'
+        AND caller_from = ANY($3::text[])
     `,
-        [start, end],
+        [start, end, req.dashboardLocation.extensions],
       );
 
       res.json(result.rows[0]);
@@ -203,8 +242,8 @@ module.exports = (pool) => {
     }
   });
 
-  // Durchschnittliche Gesprächsdauer - Dietmannsried
-  router.get("/dietmannsried/average-talk-time", async (req, res) => {
+  // Durchschnittliche Gesprächsdauer
+  router.get("/:location/average-talk-time", async (req, res) => {
     try {
       const { start, end } = req.query;
 
@@ -217,16 +256,16 @@ module.exports = (pool) => {
       WHERE c.call_time >= $1::date
         AND c.call_time < ($2::date + INTERVAL '1 day')
         AND c.status = 'Answered'
-        AND c.caller_to = 'DI, Anmeldung 1 (2410)'
+        AND c.caller_to = ANY($3::text[])
         AND c.call_id IN (
           SELECT DISTINCT call_id
           FROM call_reports
           WHERE call_time >= $1::date
             AND call_time < ($2::date + INTERVAL '1 day')
-            AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+            AND caller_to = $4
         )
     `,
-        [start, end],
+        [start, end, req.dashboardLocation.extensions, req.dashboardLocation.ringGroup],
       );
 
       res.json(result.rows[0]);
@@ -239,8 +278,8 @@ module.exports = (pool) => {
     }
   });
 
-  // Durchschnittliche Klingeldauer - Dietmannsried
-  router.get("/dietmannsried/average-ring-time", async (req, res) => {
+  // Durchschnittliche Klingeldauer
+  router.get("/:location/average-ring-time", async (req, res) => {
     try {
       const { start, end } = req.query;
 
@@ -263,16 +302,16 @@ module.exports = (pool) => {
       WHERE c.call_time >= $1::date
         AND c.call_time < ($2::date + INTERVAL '1 day')
         AND c.status = 'Answered'
-        AND c.caller_to = 'DI, Anmeldung 1 (2410)'
+        AND c.caller_to = ANY($3::text[])
         AND c.call_id IN (
           SELECT DISTINCT call_id
           FROM call_reports
           WHERE call_time >= $1::date
             AND call_time < ($2::date + INTERVAL '1 day')
-            AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+            AND caller_to = $4
         )
     `,
-        [start, end],
+        [start, end, req.dashboardLocation.extensions, req.dashboardLocation.ringGroup],
       );
 
       res.json(result.rows[0]);
@@ -285,8 +324,8 @@ module.exports = (pool) => {
     }
   });
 
-  // Gesamtanrufe pro Tag - Dietmannsried
-  router.get("/dietmannsried/daily-total", async (req, res) => {
+  // Gesamtanrufe pro Tag
+  router.get("/:location/daily-total", async (req, res) => {
     try {
       const { start, end } = req.query;
 
@@ -304,12 +343,12 @@ module.exports = (pool) => {
       LEFT JOIN call_reports c
         ON c.call_time >= days.date
         AND c.call_time < days.date + INTERVAL '1 day'
-        AND c.caller_to = 'Rufgruppe Dietmannsried (2400)'
+        AND c.caller_to = $3
 
       GROUP BY days.date
       ORDER BY days.date
       `,
-        [start, end],
+        [start, end, req.dashboardLocation.ringGroup],
       );
 
       res.json(result.rows);
@@ -322,8 +361,8 @@ module.exports = (pool) => {
     }
   });
 
-  // Nicht angenommene Anrufe pro Tag - Dietmannsried
-router.get("/dietmannsried/missed-calls-detail", async (req, res) => {
+  // Nicht angenommene Anrufe pro Tag
+  router.get("/:location/missed-calls-detail", async (req, res) => {
   try {
     const { start, end } = req.query;
 
@@ -356,7 +395,7 @@ router.get("/dietmannsried/missed-calls-detail", async (req, res) => {
         FROM call_reports
         WHERE call_time >= $1::date
           AND call_time < $2::date + INTERVAL '1 day'
-          AND caller_to = 'Rufgruppe Dietmannsried (2400)'
+          AND caller_to = $3
 
         GROUP BY
           call_time::date,
@@ -372,7 +411,7 @@ router.get("/dietmannsried/missed-calls-detail", async (req, res) => {
         FROM call_reports
         WHERE call_time >= $1::date
           AND call_time < $2::date + INTERVAL '1 day'
-          AND caller_to = 'Callcenter Dietmannsried (5806)'
+          AND caller_to ILIKE 'Callcenter%'
       ),
 
       -- Ergebnisse pro Tag zusammenfassen
@@ -414,7 +453,7 @@ router.get("/dietmannsried/missed-calls-detail", async (req, res) => {
 
       ORDER BY days.date
       `,
-      [start, end],
+      [start, end, req.dashboardLocation.ringGroup],
     );
 
     res.json(result.rows);
@@ -432,7 +471,7 @@ router.get("/dietmannsried/missed-calls-detail", async (req, res) => {
 
   // Angenommene Anrufe nach Uhrzeit
 
-  router.get("/dietmannsried/inbound-by-hour", async (req, res) => {
+  router.get("/:location/inbound-by-hour", async (req, res) => {
   try {
     const { start, end } = req.query;
 
@@ -453,12 +492,20 @@ router.get("/dietmannsried/missed-calls-detail", async (req, res) => {
         ON EXTRACT(HOUR FROM c.call_time) = hours.hour
         AND c.call_time >= $1::date
         AND c.call_time < $2::date + INTERVAL '1 day'
-        AND c.caller_to = 'Rufgruppe Dietmannsried (2400)'
+        AND c.caller_to = ANY($3::text[])
+        AND c.status = 'Answered'
+        AND c.call_id IN (
+          SELECT DISTINCT call_id
+          FROM call_reports
+          WHERE call_time >= $1::date
+            AND call_time < $2::date + INTERVAL '1 day'
+            AND caller_to = $4
+        )
 
       GROUP BY hours.hour
       ORDER BY hours.hour;
       `,
-      [start, end],
+      [start, end, req.dashboardLocation.extensions, req.dashboardLocation.ringGroup],
     );
 
     res.json(result.rows);
@@ -476,7 +523,7 @@ router.get("/dietmannsried/missed-calls-detail", async (req, res) => {
 
 // Anrufaufkommen, Nichtannahmequote & Outbound Calls nach Uhrzeit
 
-router.get("/dietmannsried/calls-by-hour", async (req, res) => {
+router.get("/:location/calls-by-hour", async (req, res) => {
   try {
     const { start, end } = req.query;
 
@@ -490,19 +537,19 @@ router.get("/dietmannsried/calls-by-hour", async (req, res) => {
         h.hour,
 
         COUNT(DISTINCT CASE
-          WHEN c.caller_to = 'Rufgruppe Dietmannsried (2400)'
+          WHEN c.caller_to = $3
           THEN c.call_id
         END) AS total_calls,
 
         COUNT(DISTINCT CASE
-          WHEN c.caller_to = 'DI, Anmeldung 1 (2410)'
+          WHEN c.caller_to = ANY($4::text[])
            AND c.status = 'Answered'
           THEN c.call_id
         END) AS answered_calls,
 
         COUNT(DISTINCT CASE
           WHEN c.direction = 'Outbound'
-           AND c.caller_from = 'DI, Anmeldung 1 (2410)'
+           AND c.caller_from = ANY($4::text[])
           THEN c.call_id
         END) AS outbound_calls
 
@@ -516,7 +563,7 @@ router.get("/dietmannsried/calls-by-hour", async (req, res) => {
       GROUP BY h.hour
       ORDER BY h.hour
       `,
-      [start, end],
+      [start, end, req.dashboardLocation.ringGroup, req.dashboardLocation.extensions],
     );
 
     res.json(result.rows);

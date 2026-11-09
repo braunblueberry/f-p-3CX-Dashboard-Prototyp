@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>3CX Dashboard - Rufgruppe Dietmannsried 2026</title>
+    <title>3CX Dashboard - Dietmannsried</title>
 
     <!-- Bootstrap CSS -->
     <link
@@ -67,7 +67,7 @@
           >
             <div class="offcanvas-header">
               <h5 class="offcanvas-title" id="offcanvasNavbarLabel">
-                Standorte
+                Rufgruppen
               </h5>
 
               <button
@@ -80,37 +80,80 @@
             <div class="offcanvas-body">
               <ul class="navbar-nav">
                 <li class="nav-item">
-                  <a class="nav-link" href="#">Augsburg</a>
+                  <a class="nav-link" href="#" data-location="augsburg">
+                    Augsburg
+                  </a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="#">Bad Grönenbach</a>
+                  <a class="nav-link" href="#" data-location="bad-groenenbach">
+                    Bad Grönenbach
+                  </a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="#">Dietmannsried</a>
+                  <a class="nav-link" href="#">Diagnostik</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="#">Reha-30</a>
+                  <a
+                    class="nav-link active"
+                    href="#"
+                    data-location="dietmannsried"
+                    aria-current="page"
+                  >
+                    Dietmannsried
+                  </a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="#"></a>
+                  <a class="nav-link" href="#">Ergo-68</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="#"></a>
+                  <a class="nav-link" href="#">Fitness-50</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="#"></a>
+                  <a class="nav-link" href="#">f+p AL Fitness</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="#"></a>
+                  <a class="nav-link" href="#">Immenstadt 1</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="#"></a>
+                  <a class="nav-link" href="#">Immenstadt 2</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="#"></a>
+                  <a class="nav-link" href="#">KE-Bucher Hang</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link" href="#"></a>
+                  <a class="nav-link" href="#">KE-Reha Planung</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#">Legau</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#">Memmingen</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#">MM-Reha Anmeldung</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#">MM-Reha Planung</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#">München</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#">Physio-10</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#" data-location="reha-30">
+                    Reha-30
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#">Sportpark</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#" data-location="vertrieb">Vertrieb</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#">Weitnau</a>
                 </li>
               </ul>
             </div>
@@ -123,8 +166,8 @@
         <div class="row align-items-center g-3 mb-2">
           <!-- Titel -->
           <div class="col-12 col-md">
-            <h1 class="mb-0 heading">
-              3CX Dashboard - Rufgruppe Dietmannsried
+            <h1 id="dashboardTitle" class="mb-0 heading">
+            
             </h1>
             <p class="mt-0 mb-0 text-muted subheading1">
               Schnellübersicht für Mitarbeiter
